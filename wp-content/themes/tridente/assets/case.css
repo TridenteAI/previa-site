@@ -1,0 +1,328 @@
+/* Tridente.ag · página de case. O sistema (tokens, faixa, botão, lâmina, pilha) está em site.css. */
+
+/* ---------- abertura e próximo projeto: tela na cor da campanha ----------
+   O corpo do título se ajusta ao tamanho dele: --n (letras) e --pal (letras da maior palavra) vêm do modelo,
+   --cw é a largura da coluna de texto. Título curto chega ao display; título longo cabe em três linhas.
+   A cor chega do modelo já escura o bastante para texto branco. */
+.capa,
+.proximo {
+  --pe: clamp(2rem, 6vh, 4rem);
+  --cw: calc((var(--lv) - 2 * var(--m)) * .66);
+  --fundo: var(--cor);
+  --tinta: #fff;
+  --fio: rgb(255 255 255 / .4);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--g);
+  min-height: 100svh;
+  padding: calc(var(--topo) + var(--s4)) var(--m) var(--pe);
+  background: var(--cor);
+  color: #fff;
+}
+.capa > .faixa,
+.proximo > .faixa { grid-column: 1 / -1; grid-row: 1; }
+/* alvo de 44 px sem engrossar a faixa */
+.capa .faixa a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; text-decoration: none; }
+.capa .faixa a:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.capa__texto { grid-column: 1 / span 8; grid-row: 2; align-self: end; }
+.capa h1,
+.proximo .titulo {
+  font-size: clamp(1.75rem, min(var(--cw) * 3.9 / var(--n), var(--cw) / (var(--pal) * .52)), var(--t-display));
+  line-height: .98;  /* acento e cedilha da caixa-alta não encostam na linha de cima */
+}
+.capa__chamada { margin: var(--s4) 0 0; max-width: 44ch; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; }
+.capa__midia :is(img, video) { object-position: var(--foco, 50% 50%); }
+
+@media (min-width: 900px) {
+  /* cine: topo e faixa ficam na cor chapada; o filme começa abaixo deles e vai até o pé da tela. Assim a marca-d'água
+     e o logo gravados no canto do filme nunca ficam por baixo do menu nem das disciplinas. Título no pé, sobre véu. */
+  .capa--cine { height: 100svh; min-height: 36rem; }
+  .capa--cine .capa__midia {
+    position: relative;
+    z-index: -1;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: var(--s4) calc(-1 * var(--m)) calc(-1 * var(--pe));
+    overflow: hidden;
+  }
+  /* até tocar, a capa fica apagada na cor do case: o letreiro dela não briga com o título */
+  .capa--cine .capa__midia video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; transition: opacity 600ms; }
+  .capa--cine .capa__midia video.toca { opacity: 1; }
+  /* o pé cobre a legenda gravada no filme, que passa atrás do título */
+  .capa--cine .capa__midia::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(0deg, color-mix(in srgb, var(--cor) 78%, var(--abissal)) 8%, transparent 46%),
+      linear-gradient(20deg, color-mix(in srgb, var(--cor) 64%, var(--abissal)) 6%, color-mix(in srgb, var(--cor) 50%, transparent) 36%, transparent 62%);
+  }
+
+  /* kv: capa que já traz o próprio letreiro. O título atravessa a tela; embaixo, a peça inteira em colunas cheias da
+     grade (de --kc até a margem direita, as duas bordas em linha de grade) e a chamada no mesmo pé. Nunca texto sobre
+     texto. A tela cresce se a peça pedir. */
+  .capa--kv { grid-template-rows: auto auto minmax(0, 1fr); --cw: calc(var(--lv) - 2 * var(--m)); }
+  .capa--kv .capa__texto { display: contents; }
+  .capa--kv h1 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: clamp(1rem, 4vh, 2.5rem) 0;
+    font-size: clamp(1.75rem, min(var(--cw) * 2.5 / var(--n), var(--cw) / (var(--pal) * .52)), var(--t-display));
+  }
+  .capa--kv .capa__chamada { grid-column: 1 / span 4; grid-row: 3; align-self: end; margin: 0; }
+  .capa--kv .capa__midia { grid-column: var(--kc, 5) / -1; grid-row: 3; align-self: end; }
+  .capa--kv .capa__midia img { width: 100%; }
+}
+
+/* ---------- leitura: ficha e texto no papel; o rótulo à esquerda, o texto no eixo da coluna 5 ---------- */
+.leitura, .bloco, .proximo { position: relative; z-index: 1; }  /* sobem por cima da abertura, que fica presa (pilha) */
+.leitura { padding: var(--s5) var(--m) var(--s8); background: var(--fundo); }
+.leitura--fim { padding-top: 0; }
+.ficha { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s4) var(--g); margin: 0 0 var(--s7); }
+.ficha > div { grid-column: span 4; }
+.ficha dt, .creditos dt { color: var(--suave); }
+.ficha dt { font: 500 var(--t-mono)/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
+.ficha dd { display: flex; align-items: center; min-height: 44px; margin: 0; font-weight: 600; }
+.parte {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+  padding: var(--s4) 0 var(--s8);
+  border-top: 1px solid var(--fio);
+}
+.parte:last-child { padding-bottom: var(--s5); }
+.parte > h2, .bloco .faixa h2 { margin: 0; font: 600 var(--t-corpo)/1.5 var(--f-texto); }
+.parte > h2 { grid-column: 1 / span 4; }
+.parte > :not(h2) { grid-column: 5 / -1; min-width: 0; }
+.parte__texto { max-width: 62ch; }
+.parte__texto > :first-child { margin-top: 0; }
+.parte__texto > :last-child { margin-bottom: 0; }
+.parte__texto--forte,
+.parte__texto .abre { font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; }
+.parte__texto--forte { max-width: 40ch; }
+/* ideia longa: a primeira frase abre o texto de leitura, em destaque, na caixa normal */
+.parte__texto .abre { margin-bottom: var(--s5); font-weight: 600; text-wrap: pretty; }
+/* ideia curta (uma frase): em tipo grande, na voz leve da marca */
+.ideia { margin: .06em 0 var(--s6); font-weight: 250; line-height: 1.04; }
+/* créditos nas colunas da grade: função em 5 a 7, nome de 8 até a margem; o fio vai de ponta a ponta do bloco */
+.creditos { display: grid; grid-template-columns: subgrid; margin: 0; }
+.creditos > div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-bottom: var(--s3); }
+.creditos > div + div { padding-top: var(--s3); border-top: 1px solid var(--fio); }
+.creditos dt { grid-column: span 3; }
+.creditos dd { grid-column: span 5; margin: 0; font-weight: 600; }
+
+/* ---------- filmes, peças e quadros: grade fixa de 12 colunas ----------
+   Cada item ocupa 3, 6 ou 12 colunas (--c; --cm no celular), calculadas em single-portfolio.php: as bordas só caem
+   nas linhas 3, 6 e 9, então fila com fila sempre coincide. A célula tem a proporção do grupo (--ar) e a peça entra
+   inteira nela, sem corte; onde a proporção da peça difere, sobra a moldura Navy da célula. */
+.bloco { padding: var(--s6) var(--m) var(--s8); background: var(--abissal); }
+.bloco > .faixa { margin-bottom: var(--s5); }
+.bloco--quadros { padding-top: 0; }
+.pecas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--g); }
+.peca { grid-column: span var(--c, 6); min-width: 0; margin: 0; }
+.peca--abre { grid-column: 1 / span var(--c, 6); }  /* cada grupo de formato começa em fila nova */
+a.peca,
+.filme__tela { position: relative; display: block; overflow: hidden; aspect-ratio: var(--ar); background: var(--navy); }
+a.peca { cursor: zoom-in; }
+a.peca img { width: 100%; height: 100%; object-fit: contain; transition: scale var(--d-troca) var(--vetor); }
+.bloco--quadros a.peca img { object-fit: cover; }  /* quadro 4:3 em célula 16:9 enche a célula; a ampliação mostra o quadro inteiro */
+a.peca--cheia img { object-fit: cover; }  /* mesma proporção da célula (diferença só de arredondamento) */
+a.peca:hover img { scale: 1.03; }
+a.peca:focus-visible { outline-offset: -4px; }
+@media (min-width: 600px) {
+  .peca--alta { grid-row: span 2; }  /* quadrada em destaque: 2 × 2 células, da altura de duas filas */
+  a.peca--alta { aspect-ratio: auto; }
+}
+
+/* filme: pôster e botão do sistema; os controles do navegador só entram depois do primeiro play (case.js) */
+.filme video { width: 100%; height: 100%; object-fit: contain; background: var(--abissal); }
+.filme__tela:has(.filme__toca:not([hidden])) { cursor: pointer; }
+.filme__tela:has(:focus-visible) { outline: 2px solid #fff; outline-offset: -4px; }
+.filme__toca { position: absolute; left: var(--s4); bottom: var(--s4); gap: .6rem; background: var(--abissal); --fundo: var(--abissal); --tinta: #fff; }
+.filme__tela:hover .filme__toca { color: var(--fundo); }
+.filme__tela:hover .filme__toca::before { transform: none; }
+/* seta de tocar: as duas arestas a 45° */
+.play { flex: none; width: .5rem; height: 1rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.filme figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding: var(--s3) 0 var(--s4); }
+.filme figcaption b { flex: 1 1 0; min-width: 0; font-weight: 600; }
+.filme figcaption .num { flex: none; color: var(--suave); }
+.filme figcaption { flex-wrap: wrap; }
+.filme__nota { flex: 1 0 100%; color: var(--suave); }  /* nota do filme: linha própria sob o nome */
+
+/* vídeo de fora: fachada na cor da campanha, com um quadro do filme quando existir (nunca a capa de novo).
+   O player só entra no clique; sem script o link leva ao vídeo e o rótulo diz isso. */
+.fachada {
+  --fundo: color-mix(in srgb, var(--cor) 55%, var(--abissal));
+  --tinta: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: var(--s4);
+  aspect-ratio: 16 / 9;
+  padding: var(--s5);
+  background: var(--fundo);
+  color: #fff;
+  text-decoration: none;
+}
+/* a lâmina de 45° atravessa a fachada (a caixa é 16:9: a aresta anda 56,25% da largura) */
+.fachada::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cor); clip-path: polygon(72% 0, 100% 0, 100% 100%, 15.75% 100%); }
+.fachada + .fachada, .fachada + iframe, iframe + .fachada, .bloco iframe + iframe { margin-top: var(--g); }
+.fachada img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .45;
+  transition: opacity var(--d-troca) var(--corte), scale var(--d-palavra) var(--vetor);
+}
+.fachada:hover img { opacity: .65; scale: 1.03; }
+.fachada__titulo { max-width: 14em; margin-bottom: var(--s2); font-weight: 250; }
+/* sem quadro do filme para mostrar, o título é a imagem: em tamanho de cartaz */
+.fachada:not(:has(img)) .fachada__titulo { max-width: none; font-size: clamp(2.25rem, 9vw, 9rem); line-height: .92; }
+.fachada__toca { gap: .6rem; }
+.fachada:focus-visible { outline-offset: -6px; }
+.js .sem-js, html:not(.js) .so-js { display: none; }
+.bloco iframe { display: block; background: var(--navy); }
+
+/* ---------- próximo projeto: a cor da campanha seguinte entra pela lâmina de 45°; a capa inteira, em moldura ---------- */
+.proximo { --cw: calc((var(--lv) - 2 * var(--m)) * .48); min-height: max(34rem, 80svh); background: var(--abissal); }
+.proximo__fundo { position: absolute; inset: 0; z-index: -1; background: var(--cor); }
+.proximo .capa__texto { grid-column: 1 / span 6; }
+.proximo__midia { grid-column: var(--kc, 7) / -1; grid-row: 2; align-self: end; overflow: hidden; }
+.proximo__midia img { width: 100%; transition: scale var(--d-palavra) var(--vetor); }
+.proximo:hover .proximo__midia img { scale: 1.03; }
+.proximo .titulo a { color: inherit; text-decoration: none; outline: 0; }
+.proximo .titulo a::after { content: ""; position: absolute; inset: 0; z-index: 3; }  /* o link do título cobre a tela inteira */
+.proximo:has(a:focus-visible) { outline: 2px solid #fff; outline-offset: -6px; }
+.proximo__pe { margin: var(--s5) 0 0; }
+.proximo:hover .botao { color: var(--fundo); }
+.proximo:hover .botao::before { transform: none; }
+.proximo:hover .seta { transform: translateX(.2em); }
+
+/* ---------- imagem ampliada: <dialog> (foco preso, Esc e devolução do foco são do navegador) ---------- */
+html:has(.luz[open]) { overflow: hidden; }
+.luz {
+  --tinta: #fff;
+  --fundo: var(--abissal);
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--s3) var(--m) calc(var(--s5) + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--abissal);
+  color: #fff;
+}
+.luz[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s3); }
+.luz__leg { margin: 0; text-align: center; }
+.luz__leg:empty { display: none; }
+.luz::backdrop { background: var(--abissal); }
+.luz__barra { display: flex; align-items: center; gap: var(--s2); }
+.luz__barra p { margin: 0 auto 0 0; }
+.luz__seta { width: 3rem; padding: 0; justify-content: center; }
+.luz__seta[data-luz-ant] .seta { rotate: 180deg; }
+.luz__palco { position: relative; min-height: 0; }
+.luz__palco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+@media (max-width: 899px) {
+  /* celular e tablet em pé: faixa, peça de borda a borda, título no pé. Tudo começa na margem esquerda. */
+  .capa, .proximo { display: flex; flex-direction: column; --cw: calc(var(--lv) - 2 * var(--m)); }
+  .capa > .faixa { margin-bottom: var(--s5); }
+  .capa__texto { align-self: stretch; margin-top: auto; padding-top: var(--s6); }
+  .capa__midia { position: relative; margin-inline: calc(-1 * var(--m)); }
+  /* o filme ocupa o que sobra da tela (nunca menos que 4:3), sem vão até o título; o ponto focal segura o assunto */
+  .capa--cine .capa__midia { flex: 1; min-height: 75vw; }
+  .capa--cine .capa__midia video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .capa--kv { min-height: 0; }  /* a peça não cresce: tela cheia aqui deixaria um vão entre ela e o título */
+  .capa--kv .capa__midia img { width: auto; max-width: 100%; max-height: 64svh; margin-inline: auto; }
+  .proximo { min-height: 0; padding-top: var(--s6); }
+  .proximo__midia { margin-top: var(--s5); }
+  .proximo .capa__texto { padding-top: var(--s5); }
+  .ficha > div { grid-column: span 6; }
+  .parte { display: block; padding-bottom: var(--s7); }
+  .parte > h2 { margin-bottom: var(--s4); color: var(--suave); }
+  .creditos, .creditos > div { display: block; }
+  .creditos dd { margin-top: var(--s1); }
+  .fachada { aspect-ratio: 4 / 3; padding: var(--s4); }
+  .fachada::before { clip-path: polygon(80% 0, 100% 0, 100% 100%, 5% 100%); }  /* caixa 4:3: a aresta anda 75% da largura */
+}
+@media (max-width: 599px) {
+  /* celular: deitada na largura toda, as demais em dupla; a faixa da abertura fica numa linha só (as disciplinas
+     estão na ficha, logo abaixo) */
+  .peca { grid-column: span var(--cm, 12); }
+  .peca--abre { grid-column: 1 / span var(--cm, 12); }
+  .capa__tipos { display: none; }
+  .ficha > div { grid-column: 1 / -1; }
+  .ficha { row-gap: var(--s2); }
+  .filme__toca { left: var(--s3); bottom: var(--s3); }
+}
+
+/* ---------- movimento ----------
+   Abertura: título em palavras, o resto vem atrás; coberta pela leitura (--c, da pilha), a mídia assenta e o texto sobe.
+   Ideia: as palavras sobem em sequência curta. Filmes, peças e quadros: cada um abre pela lâmina ao entrar na tela.
+   Próximo projeto: a lâmina acompanha a rolagem (--p, de [data-rola]) e termina aberta quando a tela encosta no topo. */
+.anima .capa__texto { transform: translateY(calc(var(--c, 0) * -8svh)); }
+.anima .capa--cine .capa__midia video { transform: scale(calc(1 + var(--c, 0) * .08)); }
+.anima .capa > .faixa,
+.anima .capa__chamada,
+.anima .proximo__pe { transition: opacity 700ms var(--vetor) 300ms, transform var(--d-palavra) var(--vetor) 300ms; }
+.anima .capa > .faixa, .anima .capa__chamada { animation: ja-sobe var(--d-palavra) var(--vetor) 300ms backwards; }
+.anima .proximo:not(.visto) .proximo__pe { opacity: 0; transform: translateY(1.25rem); }
+.anima .ideia .pl > span { transition-delay: calc(var(--i, 0) * 28ms); }
+.anima .proximo__fundo {
+  --q: clamp(0, var(--p, 1) * 2.4 - .1, 1);
+  clip-path: polygon(-400vmax -200vmax, calc(var(--q) * (100% + 100vh) + 200vmax) -200vmax, calc(var(--q) * (100% + 100vh) - 200vmax) 200vmax, -400vmax 200vmax);
+}
+@media (prefers-reduced-motion: no-preference) { .luz[open] { animation: lamina var(--d-troca) var(--corte) both; } }
+
+/* mouse: a linha de crédito acende; a peça vizinha recua quando outra está sob o ponteiro */
+@media (hover: hover) {
+  .creditos > div { transition: color var(--d-ui), opacity var(--d-ui); }
+  .creditos:has(> div:hover) > div:not(:hover) { opacity: .5; }
+  .bloco--quadros a.peca { transition: opacity var(--d-troca) var(--corte); }
+  .bloco--quadros:has(a.peca:hover) a.peca:not(:hover) { opacity: .5; }
+}
+
+/* ---------- fim do case: voltar ao índice, anterior e próximo ---------- */
+.case-nav { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--g); align-items: stretch; padding: 0 var(--m); background: var(--abissal); color: #fff; border-top: 1px solid var(--fio); }
+.case-nav a { grid-column: span 6; display: flex; flex-direction: column; justify-content: center; gap: .25rem; min-height: 5.5rem; padding: var(--s4) 0; color: inherit; text-decoration: none; transition: opacity var(--d-ui) var(--corte), color var(--d-ui) var(--corte); }
+.case-nav .num { color: rgb(255 255 255 / .6); }
+.case-nav b { font-weight: 500; overflow-wrap: anywhere; }
+.case-nav a.case-nav__todos { flex-direction: row; align-items: center; justify-content: flex-start; gap: .6rem; }
+.case-nav__volta { display: inline-flex; transform: scaleX(-1); transition: transform var(--d-troca) var(--vetor); }
+.case-nav__todos:is(:hover, :focus-visible) .case-nav__volta { transform: scaleX(-1) translateX(.3rem); }
+.case-nav__prox { text-align: right; align-items: flex-end; }
+.case-nav a:is(:hover, :focus-visible) b, .case-nav__todos:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+@media (hover: hover) { .case-nav:has(a:hover) a:not(:hover) { opacity: .5; } }
+@media (max-width: 899px) {
+  .case-nav a { grid-column: span 6; }
+  .case-nav a.case-nav__todos { min-height: 5.5rem; }
+}
+
+/* ---------- case editorial: ficha à esquerda, a campanha contada à direita, antes do filme ---------- */
+.editorial { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s6) var(--g); padding: var(--s6) 0 var(--s5); }
+.editorial .ficha { grid-column: 1 / span 4; display: block; margin: 0; }
+.editorial .ficha > div + div { margin-top: var(--s4); }
+.editorial__texto { grid-column: 5 / span 7; max-width: 60ch; }
+.editorial__texto p { margin: 0 0 var(--s5); line-height: 1.6; text-wrap: pretty; }
+.editorial__texto p:last-child { margin-bottom: 0; }
+.editorial__texto .abre { font-size: clamp(1.25rem, 1.05rem + .9vw, 1.875rem); line-height: 1.32; font-weight: 500; letter-spacing: -.01em; }
+.bloco--segue { padding-top: 0; }
+.bloco__texto { max-width: 60ch; margin: 0 0 var(--s6); color: var(--suave); line-height: 1.6; }
+@media (max-width: 899px) {
+  .editorial { padding-top: var(--s4); }
+  .editorial .ficha { grid-column: 1 / -1; display: grid; }
+  .editorial .ficha > div + div { margin-top: 0; }
+  .editorial__texto { grid-column: 1 / -1; }
+}

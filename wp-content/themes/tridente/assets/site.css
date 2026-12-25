@@ -1,0 +1,377 @@
+/* Tridente.ag · sistema visual (todas as páginas). Direção em notas/direcao.md; como reutilizar, em notas/tema.md.
+   Quem identifica a Tridente: as três hastes (.hastes), um ângulo só de 45° (.botao, .etiqueta, [data-lamina], régua)
+   e a paleta oficial. Canto vivo em tudo; movimento só com transform, opacity e clip-path. */
+
+@font-face { font-family: "Mona Titulo"; src: url("fontes/MonaSans-titulo.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Mona Texto"; src: url("fontes/MonaSans-texto.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Mona Mono"; src: url("fontes/MonaSansMono-var.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+
+/* Reserva do título enquanto a Mona não chega: fontes do aparelho encolhidas até a largura da condensada (medido nos títulos
+   do site, caixa-alta, peso 850: Arial Narrow 76,3%, Roboto 68,1%, Arial 62,5%) e com a mesma linha de base, para o título
+   não saltar nem mudar de número de linhas. */
+@font-face { font-family: "Titulo Reserva A"; src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"); font-weight: 501 900; size-adjust: 76.3%; ascent-override: 142.9%; descent-override: 41.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titulo Reserva B"; src: local("Roboto Bold"), local("Roboto-Bold"); font-weight: 501 900; size-adjust: 68.1%; ascent-override: 160.1%; descent-override: 47%; line-gap-override: 0%; }
+@font-face { font-family: "Titulo Reserva C"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 501 900; size-adjust: 62.5%; ascent-override: 174.4%; descent-override: 51.2%; line-gap-override: 0%; }
+/* a voz fina da assinatura (peso 250) é mais estreita que a grossa: mesma reserva com a face regular (Arial Narrow 62%, Roboto 54,8%, Arial 50,8%) */
+@font-face { font-family: "Titulo Reserva A"; src: local("Arial Narrow"), local("ArialNarrow"); font-weight: 200 500; size-adjust: 62%; ascent-override: 175.9%; descent-override: 51.6%; line-gap-override: 0%; }
+@font-face { font-family: "Titulo Reserva B"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 200 500; size-adjust: 54.8%; ascent-override: 199%; descent-override: 58.3%; line-gap-override: 0%; }
+@font-face { font-family: "Titulo Reserva C"; src: local("Arial"), local("ArialMT"); font-weight: 200 500; size-adjust: 50.8%; ascent-override: 214.6%; descent-override: 62.9%; line-gap-override: 0%; }
+
+/* progresso das hastes: subida de cada uma (1 = fora, 0 = no lugar) e abertura da entrada (0 = símbolo, 1 = retângulo) */
+@property --el { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ec { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --er { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --o { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --ab { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+/* ---------- tokens ---------- */
+:root {
+  /* cores oficiais */
+  --abissal: #030814; --navy: #071A3D; --papel: #FAFAF8; --preto: #1B1C1E; --nevoa: #DDE2E7;
+  --turquesa: #00D8DA; --azul: #0589F8; --laranja: #F39321; --cobalto: #1F5BD8;
+  --frio: linear-gradient(90deg, var(--turquesa), var(--azul));  /* só nas hastes e na régua */
+  /* superfície em uso (escura por padrão; .claro troca) */
+  --fundo: var(--abissal); --tinta: #fff; --suave: #C9D0DA; --fio: rgb(255 255 255 / .16); --elo: #fff;
+  /* tipo: quatro níveis */
+  --f-titulo: "Mona Titulo", "Titulo Reserva A", "Titulo Reserva B", "Titulo Reserva C", sans-serif;
+  --f-texto: "Mona Texto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "Mona Mono", ui-monospace, Menlo, monospace;
+  --t-display: clamp(3.5rem, min(12vw, 21svh), 13rem);
+  --t-titulo: clamp(2.25rem, min(5vw, 9svh), 5.5rem);
+  --t-corpo: clamp(1rem, .9rem + .35vw, 1.25rem);
+  --t-mono: .8125rem;
+  /* espaços (múltiplos de 4) e grade de 12 colunas */
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;
+  --m: clamp(1.25rem, 3.3vw, 4rem);     /* margem da página */
+  --g: clamp(.75rem, 1.6vw, 1.5rem);    /* calha */
+  --secao: clamp(4.5rem, 14vh, 9rem);   /* respiro vertical entre seções */
+  --topo: 4rem;
+  --lv: 100vw;                          /* largura útil; o script troca pela largura sem a barra de rolagem */
+  --c: .75rem;                          /* canto cortado a 45° */
+  /* movimento da marca */
+  --vetor: cubic-bezier(.22, 1, .36, 1);   /* o que entra */
+  --corte: cubic-bezier(.65, 0, .35, 1);   /* o que troca */
+  --d-micro: 160ms; --d-ui: 280ms; --d-troca: 480ms; --d-palavra: 700ms; --d-passo: 90ms; --d-lamina: 700ms; --d-pagina: 700ms;
+  --pausa: 0px;                         /* pilha: rolagem em que cada tela fica inteira antes de a seguinte encostar (a home usa 40svh) */
+  /* lâmina de 45°: a borda passa por (P, 0) com a mesma medida nos dois eixos, então o ângulo não depende da caixa */
+  --lamina-fechada: polygon(-400vmax -200vmax, 200vmax -200vmax, -200vmax 200vmax, -400vmax 200vmax);
+  --lamina-aberta: polygon(-400vmax -200vmax, calc(100% + 100vh + 200vmax) -200vmax, calc(100% + 100vh - 200vmax) 200vmax, -400vmax 200vmax);
+}
+@media (max-width: 899px) { :root { --t-display: min(18.5vw, 13svh); --t-titulo: min(12vw, 4rem); --topo: 3.5rem; } }
+.claro { --fundo: var(--papel); --tinta: var(--preto); --suave: #4A4F57; --fio: var(--nevoa); --elo: var(--cobalto); background: var(--fundo); color: var(--tinta); }
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+@media (min-width: 2000px) { html { font-size: 125%; } }  /* monitor grande: o que é medido em rem cresce junto */
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; scrollbar-color: #2A3757 var(--abissal); accent-color: var(--turquesa); -webkit-tap-highlight-color: transparent; scroll-padding-top: var(--topo); }
+body { margin: 0; background: var(--abissal); color: #fff; font: 400 var(--t-corpo)/1.5 var(--f-texto); font-kerning: normal; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, video { display: block; max-width: 100%; }
+img { height: auto; }  /* as imagens trazem width/height reais: o espaço fica reservado */
+iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+::selection { background: var(--turquesa); color: var(--abissal); }
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; }
+address { font-style: normal; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+main:focus { outline: 0; }
+[hidden] { display: none !important; }
+.sr, .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pula { position: fixed; left: var(--m); top: .5rem; z-index: 99; padding: .8rem 1rem; background: var(--papel); color: var(--preto); font-weight: 600; text-decoration: none; transform: translateY(-200%); }
+.pula:focus { transform: none; }
+body:not(.topo-sobre) main { padding-top: var(--topo); }
+.miolo { padding: var(--secao) var(--m); }
+
+/* ---------- tipografia ---------- */
+.titulo, .assin { margin: 0; font-family: var(--f-titulo); text-transform: uppercase; }
+/* Entrelinha medida na Mona condensada (em): caixa-alta 0,73 · acento 0,94 · cedilha desce 0,26 · vírgula desce 0,15.
+   1,04 é a menor em que a cedilha de uma linha não toca a caixa-alta da linha de baixo e o acento não toca a de cima. */
+.titulo { font-size: var(--t-titulo); font-weight: 850; line-height: 1.04; }
+.assin { font-size: var(--t-display); font-weight: 250; line-height: .86; }   /* duas vozes na mesma frase: 250 e 900 */
+.assin--ar { line-height: .98; }  /* assinatura com acento, til ou cedilha fora da primeira linha */
+.assin strong { display: block; font-weight: 900; }
+.num { font: 500 var(--t-mono)/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+/* título em palavras: cada palavra mora numa máscara (a folga guarda til, acento e cedilha da caixa-alta) */
+.pl { display: inline-block; overflow: hidden; vertical-align: top; padding: .26em .03em .14em; margin: -.26em -.03em -.14em; }
+.pl > span { display: inline-block; }
+/* seta: → leva para dentro do site; ↗ só em link que sai dele (quem decide é a regra impressa no <head>, pelo destino) */
+.seta { width: .8em; height: .8em; flex: none; transition: transform var(--d-micro) var(--vetor); }
+.seta .s-fora { display: none; }
+
+/* ---------- botão, etiqueta, elo e faixa ---------- */
+/* canto superior direito cortado a 45°; no hover a tinta sobe de baixo e o texto inverte */
+.botao { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; padding: 0 1.25rem; border: 1px solid; font: 600 1rem/1 var(--f-texto); color: var(--tinta); text-decoration: none; white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%); transition: color var(--d-ui) var(--corte); }
+.botao::before { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--tinta); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--d-ui) var(--corte); }
+.botao::after { content: ""; position: absolute; top: -1px; left: calc(100% - var(--c)); width: calc(var(--c) * 1.4142 + 1px); height: 1px; background: currentColor; transform-origin: 0 50%; transform: rotate(45deg); }  /* o fio do corte */
+:is(a, button).botao:is(:hover, :focus-visible), a:is(:hover, :focus-visible) .botao, .proj:hover .botao { color: var(--fundo); }
+:is(a, button).botao:is(:hover, :focus-visible)::before, a:is(:hover, :focus-visible) .botao::before, .proj:hover .botao::before { transform: none; }
+/* foco: o recorte de 45° cortaria um contorno por fora; o botão se preenche e ganha o contorno por dentro */
+:is(a, button).botao:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+:is(.botao, .elo, a):hover > .seta, .proj:hover .seta { transform: translateX(.2em); }
+.botao:active { transform: scale(.98); }
+.botao--cheio { border-color: var(--laranja); background: var(--laranja); color: var(--preto); }   /* o único acento quente da tela */
+.botao--cheio::before { background: var(--papel); }
+.botao--cheio::after { content: none; }  /* botão cheio não tem fio: o corte é a própria borda da cor */
+:is(a, button).botao--cheio:is(:hover, :focus-visible) { color: var(--preto); }
+.etiqueta { display: inline-block; padding: .4rem .9rem .4rem .6rem; background: var(--tinta); color: var(--fundo); font: 600 .75rem/1.2 var(--f-mono); letter-spacing: .04em; text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - .5rem) 0, 100% .5rem, 100% 100%, 0 100%); }
+.etiqueta--quente { background: var(--laranja); color: var(--preto); }
+.elo { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--elo); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color var(--d-micro); }
+.elo:hover { text-decoration-color: currentColor; }
+/* faixa em fio: contador mono e nome à esquerda, o resto à direita */
+.faixa { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s5); padding-top: var(--s3); border-top: 1px solid var(--fio); }
+.faixa > * { margin: 0; }
+.faixa b { font-weight: 600; }
+.faixa .num { margin-right: var(--s3); }
+.faixa > .num:last-child { margin-right: 0; }  /* o contador da direita encosta no fim do fio */
+
+/* ---------- topo ---------- */
+.topo { position: fixed; inset: 0 0 auto; z-index: 50; height: calc(var(--topo) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--m) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); background: var(--abissal); color: #fff;
+  transition: transform var(--d-ui) var(--corte), background-color var(--d-ui); }
+.topo-sobre .topo:not(.topo--solido) { background: transparent; }
+.topo--some { transform: translateY(-101%); }
+.topo:focus-within, .menu-aberto .topo { transform: none; }  /* quem navega por teclado nunca perde o menu */
+.topo__marca { display: inline-flex; align-items: center; min-height: 44px; }
+.logo { height: 2.25rem; width: auto; margin-left: -.07rem; }  /* desconta a folga do arquivo: o selo encosta na margem */
+.topo__nav ul { display: flex; gap: clamp(.25rem, 1.6vw, 1.75rem); margin: 0 -.5rem 0 0; padding: 0; list-style: none; }
+.topo__nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .5rem; font-size: 1rem; font-weight: 500; text-decoration: none; }
+.topo__nav a::after { content: ""; position: absolute; inset: auto .5rem .55rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--d-ui) var(--vetor); }
+.topo__nav a:hover::after, .topo__nav a[aria-current]::after { transform: none; transform-origin: 0 50%; }
+.topo__menu, .topo__contato { display: none; }
+/* régua: quanto da página já passou. Anda inteira (não estica), para a ponta ficar sempre a 45° */
+.regua { position: fixed; inset: 0 0 auto; z-index: 51; height: 3px; background: var(--frio); pointer-events: none; clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%); transform: translateX(calc((var(--lido, 0) - 1) * 100%)); }
+/* quem liga a régua à rolagem é o navegador; onde não há suporte, o script grava --lido só neste elemento */
+@supports (animation-timeline: scroll()) {
+  .regua { animation: regua linear both; animation-timeline: scroll(root block); }
+  @keyframes regua { from { transform: translateX(-100%); } to { transform: none; } }
+}
+html:not(.js) .regua { display: none; }
+html:not(.js) .topo { position: absolute; }  /* sem script o topo não sabe se esconder nem ganhar fundo: fica no começo da página */
+
+@media (max-width: 899px) {
+  .logo { height: 2rem; }
+  /* sem script o menu fica à vista, em linha; com script vira "Menu" e abre em tela cheia por corte diagonal */
+  html:not(.js) .topo { height: auto; flex-wrap: wrap; padding-bottom: var(--s2); }
+  html:not(.js) .topo__nav ul { flex-wrap: wrap; gap: 0 .25rem; margin-left: -.5rem; }
+  .js .topo__menu, .js .topo__contato { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; font-weight: 500; text-decoration: none; }
+  .js .topo__contato { margin-left: auto; padding-right: var(--s3); }  /* falar com a agência fica a um toque em qualquer ponto da página */
+  .js.menu-aberto .topo__contato { visibility: hidden; }
+  .js .topo__nav { position: fixed; inset: 0; z-index: -1; display: flex; align-items: flex-end; padding: calc(var(--topo) + var(--s6)) var(--m) calc(var(--s7) + env(safe-area-inset-bottom)); background: var(--navy); overflow-y: auto;
+    visibility: hidden; clip-path: polygon(calc(100vw + 100vh) 0, calc(100vw + 100vh) 0, calc(100vw + 100vh) 100vh, 100vw 100vh);
+    transition: clip-path var(--d-troca) var(--corte), visibility 0s var(--d-troca); }
+  .js.menu-aberto .topo__nav { visibility: visible; clip-path: polygon(0 0, calc(100vw + 100vh) 0, calc(100vw + 100vh) 100vh, -100vh 100vh); transition-delay: 0s; }
+  .js .topo__nav ul { flex-direction: column; gap: 0; width: 100%; margin: 0; }
+  .js .topo__nav li { border-top: 1px solid var(--fio); overflow: hidden; }
+  .js .topo__nav a { display: flex; min-height: 0; padding: .14em 0 .1em; font: 850 min(15vw, 11svh)/1 var(--f-titulo); text-transform: uppercase; transform: translateY(110%); transition: transform var(--d-troca) var(--corte); }
+  .js.menu-aberto .topo__nav a { transform: none; transition: transform var(--d-palavra) var(--vetor) calc(160ms + var(--i, 0) * 60ms); }
+  .js .topo__nav a::after { content: none; }
+  .js .topo__nav a[aria-current] { font-weight: 250; }
+  .js.menu-aberto { overflow: hidden; }
+  .js.menu-aberto .topo { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .topo, .topo__nav, .topo__nav a { transition: none !important; } }
+
+/* ---------- chamada de contato (partes/chamada-contato.php): a saída de toda página que não é a home nem o contato ---------- */
+.chama { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: var(--s6) var(--g); padding: var(--secao) var(--m) var(--s8); border-top: 1px solid var(--fio); background: var(--abissal); color: #fff; --fundo: var(--abissal); --tinta: #fff; --fio: rgb(255 255 255 / .16); }
+.chama .assin { grid-column: 1 / span 8; font-size: clamp(3.5rem, min(9vw, 16svh), 9rem); }
+.chama .botao { grid-column: 9 / -1; justify-self: end; }
+@media (max-width: 899px) {
+  .chama { display: block; padding-bottom: var(--s7); }
+  .chama .botao { margin-top: var(--s6); }
+}
+
+/* ---------- rodapé ---------- */
+.rodape { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s7) var(--g); padding: var(--s8) var(--m) calc(var(--s5) + env(safe-area-inset-bottom)); border-top: 1px solid var(--fio); background: var(--abissal); color: #fff; }
+.rodape__marca { grid-column: 1 / span 4; }
+.rodape__marca a { display: inline-block; }
+.logo--rodape { height: 3rem; margin-left: -.09rem; }
+.rodape__marca p { margin: var(--s4) 0 0; color: var(--suave); }
+.rodape__col { grid-column: span 2; margin: 0; padding: 0; list-style: none; }
+.rodape__col ul { margin: 0; padding: 0; list-style: none; }
+/* cada coluna abre com um rótulo em mono sobre um fio; contato, endereço e redes levam ícone no quadro com o corte da marca */
+.rodape__rotulo { margin: 0 0 var(--s2); padding-bottom: var(--s2); border-bottom: 1px solid var(--fio); color: var(--suave); }
+.rodape .rodape__item { display: flex; align-items: flex-start; gap: .75rem; padding: 6px 0; font-style: normal; }
+.rodape__item > span:not(.ico) { padding-top: calc((2rem - 1.5em) / 2); overflow-wrap: anywhere; }
+.rodape__col--contato .rodape__item > span:not(.ico) { white-space: nowrap; overflow-wrap: normal; }
+.ico { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; background: rgb(255 255 255 / .08); clip-path: polygon(0 0, 100% 0, 100% calc(100% - .5rem), calc(100% - .5rem) 100%, 0 100%); transition: background-color var(--d-ui) var(--corte), color var(--d-ui) var(--corte); }
+.ico svg { transition: transform var(--d-troca) var(--vetor); }
+a.rodape__item:is(:hover, :focus-visible) .ico { background: var(--laranja); color: var(--abissal); }
+a.rodape__item:is(:hover, :focus-visible) .ico svg { transform: scale(1.12); }
+.rodape a[aria-current] { text-decoration-color: currentColor; }
+.rodape a, .rodape button { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: transparent; transition: text-decoration-color var(--d-micro); }
+.rodape a:hover, .rodape button:hover { text-decoration-color: currentColor; }
+.rodape__pe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s5); padding-top: var(--s2); border-top: 1px solid var(--fio); }
+.rodape__pe p { margin: 0; }
+.rodape__pe ul { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin: 0; padding: 0; list-style: none; }
+/* com o ícone ao lado, a coluna de 2 é mais estreita que o e-mail: a marca cede uma coluna para o contato */
+@media (min-width: 900px) {
+  .rodape__marca { grid-column: 1 / span 3; }
+  .rodape__col--contato { grid-column: span 3; }
+}
+@media (max-width: 899px) {
+  .rodape { row-gap: var(--s5); padding-top: var(--s7); }
+  .rodape__marca { grid-column: 1 / -1; margin-bottom: var(--s4); }
+  .rodape__col { grid-column: 1 / -1; }
+  nav.rodape__col ul { columns: 2; column-gap: var(--g); }
+  .rodape__pe { flex-direction: column-reverse; align-items: flex-start; gap: var(--s2); }
+}
+
+/* ---------- aviso de consentimento (marcação do plugin Tridente Core) ---------- */
+.tridente-consentimento { position: fixed; z-index: 60; inset: auto auto calc(var(--m) + env(safe-area-inset-bottom)) var(--m); width: min(26rem, 100vw - 2 * var(--m)); display: flex; flex-wrap: wrap; gap: var(--s3); padding: var(--s5); background: var(--navy); border: 1px solid var(--fio); color: #fff; font-size: 1rem; }
+.tridente-consentimento p { flex: 1 0 100%; margin: 0 0 var(--s2); }
+.tridente-consentimento button { min-height: 3rem; padding: 0 1.25rem; border: 1px solid #fff; font-weight: 600; clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%); }
+.tridente-consentimento button[data-consentimento="sim"] { background: #fff; color: var(--navy); }
+.tridente-consentimento button:hover { background: var(--papel); color: var(--navy); }
+.tridente-consentimento button:focus-visible { outline-offset: -6px; }
+
+/* ---------- as três hastes ----------
+   Um único polígono: três janelas ligadas por pontes de largura zero. Fechado (--o: 0) é o símbolo oficial na caixa
+   --sx --sy --sw --sh (sh = sw / 0,761). Aberto (--o: 1, o padrão) as janelas encostam e cobrem o retângulo; os cortes
+   saem pela borda (--w3 = um terço da largura do elemento, em comprimento), então todo corte fica a 45° do começo ao fim.
+   --el --ec --er sobem cada haste (1 = fora, por baixo). Quem usa define a caixa e, se a caixa for o próprio elemento
+   (--sx: 0%; --sy: 0%; --sw: 100%; --sh: 100%), só precisa de --o: 0. */
+.hastes, .anima [data-lamina] {
+  --o: 1; --sx: 0%; --sy: 0%; --sw: 100%; --sh: 100%; --w3: calc(var(--lv) / 3);
+  --k: calc(1 - var(--o));
+  --x0: calc(var(--k) * var(--sx));
+  --x1: calc(var(--k) * (var(--sx) + .2 * var(--sw)) + var(--o) * 100% / 3);
+  --x2: calc(var(--k) * (var(--sx) + .4 * var(--sw)) + var(--o) * 100% / 3);
+  --xc: calc(var(--k) * (var(--sx) + .5 * var(--sw)) + var(--o) * 50%);
+  --x3: calc(var(--k) * (var(--sx) + .6 * var(--sw)) + var(--o) * 200% / 3);
+  --x4: calc(var(--k) * (var(--sx) + .8 * var(--sw)) + var(--o) * 200% / 3);
+  --x5: calc(var(--k) * (var(--sx) + var(--sw)) + var(--o) * 100%);
+  --yl: calc(var(--sy) + var(--el) * 100%);
+  --yc: calc(var(--sy) + var(--ec) * 100%);
+  --yr: calc(var(--sy) + var(--er) * 100%);
+  --l2: var(--x1) calc(var(--k) * (var(--yl) + .228 * var(--sh)));
+  --c1: var(--x2) calc(var(--k) * (var(--yc) + .076 * var(--sh)));
+  --c3: var(--x3) calc(var(--k) * (var(--yc) + .076 * var(--sh)));
+  --r1: var(--x4) calc(var(--k) * (var(--yr) + .228 * var(--sh)));
+  /* o polígono sai do canto 0 0 e volta a ele por uma ponte de largura zero: com as hastes fora, a área recortada
+     ainda toca o bloco, e o IntersectionObserver continua vendo o elemento (sem isso ele nunca "entra na tela") */
+  clip-path: polygon(
+    0 0,
+    var(--x0) calc(var(--k) * (var(--yl) + .076 * var(--sh)) - var(--o) * var(--w3)),
+    var(--l2), var(--c1),
+    var(--xc) calc(var(--k) * var(--yc) - var(--o) * var(--w3) / 2),
+    var(--c3), var(--r1),
+    var(--x5) calc(var(--k) * (var(--yr) + .076 * var(--sh)) - var(--o) * var(--w3)),
+    var(--x5) calc(var(--k) * (var(--yr) + .62 * var(--sh)) + var(--o) * 100%),
+    var(--x4) calc(var(--k) * (var(--yr) + .772 * var(--sh)) + var(--o) * (100% + var(--w3))),
+    var(--r1), var(--c3),
+    var(--x3) calc(var(--k) * (var(--yc) + .924 * var(--sh)) + var(--o) * 100%),
+    var(--xc) calc(var(--k) * (var(--yc) + var(--sh)) + var(--o) * (100% + var(--w3) / 2)),
+    var(--x2) calc(var(--k) * (var(--yc) + .924 * var(--sh)) + var(--o) * 100%),
+    var(--c1), var(--l2),
+    var(--x1) calc(var(--k) * (var(--yl) + .772 * var(--sh)) + var(--o) * (100% + var(--w3))),
+    var(--x0) calc(var(--k) * (var(--yl) + .62 * var(--sh)) + var(--o) * 100%),
+    var(--x0) calc(var(--k) * (var(--yl) + .076 * var(--sh)) - var(--o) * var(--w3))
+  );
+}
+
+/* ---------- mouse ----------
+   Etiqueta que acompanha o ponteiro sobre peças clicáveis ([data-cursor], escrita por site.js): diz o que o clique faz.
+   O resto é resposta ao passar: o vizinho recua, a linha desenha, a peça aproxima. Só onde há mouse de verdade. */
+.ponteiro { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; padding: .55rem .8rem .5rem; background: var(--laranja); color: var(--preto);
+  font: 600 var(--t-mono)/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - .6rem) 0, 100% .6rem, 100% 100%, 0 100%); transform-origin: 0 0; opacity: 0; scale: .5;
+  transition: opacity var(--d-ui) var(--corte), scale var(--d-ui) var(--vetor); }
+.ponteiro.on { opacity: 1; scale: 1; }
+@media (hover: hover) {
+  .topo__nav a, .rodape__col a { transition: opacity var(--d-ui) var(--corte); }
+  .topo__nav:has(a:hover) a:not(:hover), .rodape__col:has(a:hover) a:not(:hover) { opacity: .5; }
+  .topo__marca .logo { transition: opacity var(--d-ui), transform var(--d-troca) var(--vetor); }
+  .topo__marca:hover .logo { opacity: .82; transform: translateY(-2px); }
+  .faixa a, .elo { transition: color var(--d-ui), text-decoration-color var(--d-micro); }
+}
+
+/* ---------- movimento ----------
+   Tudo aqui depende de <html class="anima">, que só existe com script e sem "movimento reduzido": sem isso o conteúdo
+   já nasce visível e parado. [data-ve] é o bloco observado (ganha .visto ao entrar na tela); dentro dele:
+   .pl (palavras do título sobem), [data-sobe] (surge de baixo; --i ordena) e [data-lamina] (a mídia entra pelo símbolo: as três hastes sobem e abrem).
+   [data-rola] recebe --p (0 a 1: quanto do bloco já passou pela tela). */
+.anima .pl > span { transition: transform var(--d-palavra) var(--vetor) calc(var(--i, 0) * var(--d-passo)); }
+.anima :is([data-ve], [data-posic]):not(.visto, [data-ve="ja"]) .pl > span { transform: translateY(150%); }  /* 150%: o acento da caixa-alta também some atrás da máscara */
+.anima [data-sobe] { transition: opacity 700ms var(--vetor) calc(var(--i, 0) * 80ms), transform var(--d-palavra) var(--vetor) calc(var(--i, 0) * 80ms); }
+.anima [data-ve]:not(.visto, [data-ve="ja"]) [data-sobe], .anima [data-ve][data-sobe]:not(.visto, [data-ve="ja"]) { opacity: 0; transform: translateY(1.5rem); }
+/* [data-lamina]: mesma entrada da abertura da home, em todo o site. Fechada, as três hastes estão fora, por baixo;
+   ao entrar na tela sobem uma a uma (esquerda, centro, direita) e depois abrem até o retângulo do bloco.
+   --tw e --th (largura e altura do bloco, em px) vêm do script; a caixa do símbolo fica centrada no bloco. */
+.anima [data-lamina] {
+  --tw: 100vw; --th: 56.25vw; --w3: calc(var(--tw) / 3);
+  --sw: min(var(--th) * .64, var(--tw) * .56); --sh: calc(var(--sw) / .761);
+  --sx: calc((var(--tw) - var(--sw)) / 2); --sy: calc((var(--th) - var(--sh)) / 2);
+  --o: 1; --el: 0; --ec: 0; --er: 0;
+  transition: --el 520ms var(--vetor) var(--d, 0s), --ec 520ms var(--vetor) calc(var(--d, 0s) + 90ms), --er 520ms var(--vetor) calc(var(--d, 0s) + 180ms), --o 640ms var(--corte) calc(var(--d, 0s) + 480ms);
+}
+.anima [data-ve]:not(.visto, [data-ve="ja"]) [data-lamina], .anima [data-ve][data-lamina]:not(.visto, [data-ve="ja"]) { --o: 0; --el: 1; --ec: 1; --er: 1; }
+/* intercalado: o script marca uma mídia sim, uma não com data-lamina="corte"; essas entram pelo corte de 45° */
+/* o corte é medido na própria mídia (--tw, --th), para atravessá-la durante o tempo todo e não num instante;
+   o segundo ponto é uma ida e volta pela borda de cima, sem área: mantém a caixa do recorte sobre o bloco (IntersectionObserver) */
+.anima [data-lamina="corte"] { clip-path: polygon(calc(-1 * var(--th)) 0, calc(var(--tw) + var(--th)) 0, calc(var(--tw) + var(--th)) 0, var(--tw) 100%, calc(-1 * var(--th)) 100%); transition: clip-path var(--d-lamina) var(--corte) var(--d, 0s); }
+.anima [data-ve]:not(.visto, [data-ve="ja"]) [data-lamina="corte"], .anima [data-ve][data-lamina="corte"]:not(.visto, [data-ve="ja"]) { clip-path: polygon(calc(-1 * var(--th)) 0, calc(var(--tw) + var(--th)) 0, 0 0, calc(-1 * var(--th)) 100%, calc(-1 * var(--th)) 100%); }
+/* primeira tela: [data-ve="ja"] faz a mesma entrada por animação, sem esperar o JavaScript (é o que decide o LCP) */
+@keyframes ja-pl { from { transform: translateY(150%); } }
+@keyframes ja-sobe { from { opacity: 0; transform: translateY(1.5rem); } }
+@keyframes ja-lamina { from { --o: 0; --el: 1; --ec: 1; --er: 1; } 26% { --el: 0; } 34% { --ec: 0; } 42% { --er: 0; --o: 0; } to { --o: 1; --el: 0; --ec: 0; --er: 0; } }
+.anima [data-ve="ja"] .pl > span { animation: ja-pl var(--d-palavra) var(--vetor) calc(var(--i, 0) * var(--d-passo)) backwards; }
+.anima [data-ve="ja"] [data-sobe], .anima [data-ve="ja"][data-sobe] { animation: ja-sobe var(--d-palavra) var(--vetor) calc(var(--i, 0) * 80ms) backwards; }
+.anima [data-ve="ja"] [data-lamina], .anima [data-ve="ja"][data-lamina] { animation: ja-lamina var(--d-lamina) var(--corte) backwards; }
+
+/* pilha: cada .cena para no topo e a seguinte sobe por cima (rolagem do navegador, nada sequestrado).
+   --h (altura do bloco), --e (quanto já subiu) e --c (quanto a seguinte já o cobriu) vêm do script.
+   Cada tela para inteira por --pausa de rolagem antes de a seguinte encostar nela.
+   Depois da última .cena, a próxima seção precisa de position: relative, z-index: 1 e fundo próprio. */
+.anima .cena { margin-bottom: -100svh; }
+.anima .cena::after { content: ""; display: block; height: calc(100svh + var(--pausa)); }  /* 100svh para a seguinte cobrir + a parada */
+.anima .cena > * { position: sticky; top: min(0px, calc(100svh - var(--h, 100svh))); }
+.anima .cena > *::before { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; background: var(--abissal); opacity: calc(var(--c, 0) * .6); }
+
+/* troca de página: a nova entra pelas três hastes do símbolo sobre a anterior (sobem, formam o símbolo, abrem); sem suporte, navegação normal */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .topo { view-transition-name: topo; }
+  .regua { view-transition-name: regua; }
+  ::view-transition-image-pair(root) { isolation: auto; }
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: hastes-pagina var(--d-pagina) both; mix-blend-mode: normal; }
+  ::view-transition-group(topo), ::view-transition-group(regua) { animation-duration: var(--d-ui); }
+  /* intercalado: o <head> marca uma navegação sim, uma não com .troca-corte; nessas a página entra pelo corte de 45° */
+  :root.troca-corte::view-transition-new(root) { animation: lamina var(--d-pagina) var(--corte) both; }
+  @keyframes lamina { from { clip-path: polygon(-100vh 0, 0 0, -100vh 100vh, -100vh 100vh); } to { clip-path: polygon(-100vh 0, calc(100vw + 100vh) 0, 100vw 100vh, -100vh 100vh); } }
+  @keyframes hastes-pagina {
+    0% { clip-path: polygon(calc(50vw + -21.31vh) 126.26vh, calc(50vw + -12.78vh) 134.77vh, calc(50vw + -4.26vh) 126.26vh, calc(50vw + 0.0vh) 122vh, calc(50vw + 4.26vh) 126.26vh, calc(50vw + 12.78vh) 134.77vh, calc(50vw + 21.31vh) 126.26vh, calc(50vw + 21.31vh) 156.72vh, calc(50vw + 12.78vh) 165.23vh, calc(50vw + 12.78vh) 134.77vh, calc(50vw + 4.26vh) 126.26vh, calc(50vw + 4.26vh) 173.74vh, calc(50vw + 0.0vh) 178vh, calc(50vw + -4.26vh) 173.74vh, calc(50vw + -4.26vh) 126.26vh, calc(50vw + -12.78vh) 134.77vh, calc(50vw + -12.78vh) 165.23vh, calc(50vw + -21.31vh) 156.72vh); animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+    20% { clip-path: polygon(calc(50vw + -21.31vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -4.26vh) 76.26vh, calc(50vw + 0.0vh) 72.0vh, calc(50vw + 4.26vh) 76.26vh, calc(50vw + 12.78vh) 119.77vh, calc(50vw + 21.31vh) 111.26vh, calc(50vw + 21.31vh) 141.72vh, calc(50vw + 12.78vh) 150.23vh, calc(50vw + 12.78vh) 119.77vh, calc(50vw + 4.26vh) 76.26vh, calc(50vw + 4.26vh) 123.74vh, calc(50vw + 0.0vh) 128.0vh, calc(50vw + -4.26vh) 123.74vh, calc(50vw + -4.26vh) 76.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -12.78vh) 65.23vh, calc(50vw + -21.31vh) 56.72vh); animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+    30% { clip-path: polygon(calc(50vw + -21.31vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -4.26vh) 26.26vh, calc(50vw + 0.0vh) 22vh, calc(50vw + 4.26vh) 26.26vh, calc(50vw + 12.78vh) 74.77vh, calc(50vw + 21.31vh) 66.26vh, calc(50vw + 21.31vh) 96.72vh, calc(50vw + 12.78vh) 105.23vh, calc(50vw + 12.78vh) 74.77vh, calc(50vw + 4.26vh) 26.26vh, calc(50vw + 4.26vh) 73.74vh, calc(50vw + 0.0vh) 78vh, calc(50vw + -4.26vh) 73.74vh, calc(50vw + -4.26vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -12.78vh) 65.23vh, calc(50vw + -21.31vh) 56.72vh); animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+    40% { clip-path: polygon(calc(50vw + -21.31vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -4.26vh) 26.26vh, calc(50vw + 0.0vh) 22vh, calc(50vw + 4.26vh) 26.26vh, calc(50vw + 12.78vh) 34.77vh, calc(50vw + 21.31vh) 26.26vh, calc(50vw + 21.31vh) 56.72vh, calc(50vw + 12.78vh) 65.23vh, calc(50vw + 12.78vh) 34.77vh, calc(50vw + 4.26vh) 26.26vh, calc(50vw + 4.26vh) 73.74vh, calc(50vw + 0.0vh) 78vh, calc(50vw + -4.26vh) 73.74vh, calc(50vw + -4.26vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -12.78vh) 65.23vh, calc(50vw + -21.31vh) 56.72vh); animation-timing-function: linear; }
+    50% { clip-path: polygon(calc(50vw + -21.31vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -4.26vh) 26.26vh, calc(50vw + 0.0vh) 22vh, calc(50vw + 4.26vh) 26.26vh, calc(50vw + 12.78vh) 34.77vh, calc(50vw + 21.31vh) 26.26vh, calc(50vw + 21.31vh) 56.72vh, calc(50vw + 12.78vh) 65.23vh, calc(50vw + 12.78vh) 34.77vh, calc(50vw + 4.26vh) 26.26vh, calc(50vw + 4.26vh) 73.74vh, calc(50vw + 0.0vh) 78vh, calc(50vw + -4.26vh) 73.74vh, calc(50vw + -4.26vh) 26.26vh, calc(50vw + -12.78vh) 34.77vh, calc(50vw + -12.78vh) 65.23vh, calc(50vw + -21.31vh) 56.72vh); animation-timing-function: cubic-bezier(.7,0,.2,1); }
+    100% { clip-path: polygon(0vw -34vw, 33.34vw 0vh, 33.34vw 0vh, 50vw -17vw, 66.67vw 0vh, 66.67vw 0vh, 100vw -34vw, 100vw 100vh, 66.67vw calc(100vh + 34vw), 66.67vw 0vh, 66.67vw 0vh, 66.67vw 100vh, 50vw calc(100vh + 17vw), 33.34vw 100vh, 33.34vw 0vh, 33.34vw 0vh, 33.34vw calc(100vh + 34vw), 0vw 100vh); animation-timing-function: linear; }
+  }
+}
+
+/* ---------- vitrine de marcas (home e Clientes): ladrilhos escuros, um quadro de campanha em tom único que ganha cor ---------- */
+.vitrine { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; }
+.marca { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; aspect-ratio: 4 / 3; padding: var(--s4); background: var(--navy); color: #fff; text-align: center; text-decoration: none; }
+.marca__foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); opacity: .2; transition: opacity var(--d-troca) var(--corte), filter var(--d-troca) var(--corte), transform var(--d-palavra) var(--vetor); }
+.marca::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(3 8 20 / .58) 35%, rgb(3 8 20 / .88)); opacity: 0; transition: opacity var(--d-troca) var(--corte); }
+.marca__nome, .marca__logo { grid-area: 1 / 1 / -1 / 1; align-self: center; justify-self: center; transition: transform var(--d-troca) var(--vetor), opacity var(--d-ui) var(--corte); }
+.marca__nome { max-width: 100%; font: 250 clamp(1.25rem, 2vw, 2.25rem)/1 var(--f-titulo); text-transform: uppercase; text-wrap: balance; text-shadow: 0 0 1.5rem rgb(3 8 20 / .6); }
+.marca__logo { width: 62%; height: 38%; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 0 .75rem rgb(3 8 20 / .6)); }
+.marca__pe { grid-area: 2 / 1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); min-width: 0; text-align: left; opacity: 0; transform: translateY(.5rem); transition: opacity var(--d-ui) var(--corte), transform var(--d-troca) var(--vetor); }
+.marca__pe > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.marca__pe .seta { flex: none; color: var(--laranja); }
+a.marca:is(:hover, :focus-visible) .marca__foto { opacity: 1; filter: none; transform: scale(1.04); }
+a.marca:is(:hover, :focus-visible)::after { opacity: 1; }
+a.marca:is(:hover, :focus-visible) .marca__pe { opacity: 1; transform: none; }
+a.marca:is(:hover, :focus-visible) :is(.marca__nome, .marca__logo) { transform: translateY(-.3em); }
+a.marca:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+@media (hover: hover) { .vitrine:has(a:hover) a:not(:hover) :is(.marca__nome, .marca__logo) { opacity: .4; } }
+@media (hover: none) {  /* no toque não há mouse: o quadro já vem com cor e o destino à vista */
+  .marca__foto { opacity: .55; filter: grayscale(.35); }
+  .marca::after, .marca__pe { opacity: 1; transform: none; }
+}
+@media (max-width: 1199px) { .vitrine { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .vitrine { grid-template-columns: repeat(2, minmax(0, 1fr)); } .marca { aspect-ratio: 1; padding: var(--s3); } }
+@media (prefers-reduced-motion: reduce) { .marca__foto, .marca::after, .marca__nome, .marca__logo, .marca__pe { transition: none; } }
