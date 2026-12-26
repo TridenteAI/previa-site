@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+  <!-- Ícone do site: o símbolo oficial (assets/marca/mascara.svg, sem redesenho) sobre Abissal. Os PNG icone-32/180/192/512 saem deste arquivo. -->
+  <rect width="512" height="512" fill="#030814"/>
+  <g transform="translate(69.30 51.64) scale(0.8782)">
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#Gradiente_sem_nome_16);
+      }
+
+      .st1 {
+        fill: url(#Gradiente_sem_nome_162);
+      }
+
+      .st2 {
+        fill: url(#Gradiente_sem_nome_161);
+      }
+    </style>
+    <linearGradient id="Gradiente_sem_nome_16" data-name="Gradiente sem nome 16" x1="-3203.36" y1="-8307.54" x2="-3203.36" y2="-7338.36" gradientTransform="translate(1854.843 3899.4734) scale(.4711)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00d8da"/>
+      <stop offset="1" stop-color="#0589f8"/>
+    </linearGradient>
+    <linearGradient id="Gradiente_sem_nome_161" data-name="Gradiente sem nome 16" x1="-3485.91" y1="-8262.81" x2="-3485.91" y2="-7457.55" xlink:href="#Gradiente_sem_nome_16"/>
+    <linearGradient id="Gradiente_sem_nome_162" data-name="Gradiente sem nome 16" x1="-3768.46" y1="-8307.54" x2="-3768.46" y2="-7338.36" xlink:href="#Gradiente_sem_nome_16"/>
+  </defs>
+  <polygon class="st0" points="312.43 113.84 312.44 351.52 312.44 351.52 312.44 351.52 378.99 284.96 378.99 47.28 312.43 113.84"/>
+  <polygon class="st2" points="245.88 47.29 212.6 14.08 179.32 47.29 179.32 113.85 179.32 113.85 179.32 418.09 179.32 417.01 179.32 418.09 212.6 451.36 245.88 418.59 245.88 113.85 245.88 113.84 245.88 47.29"/>
+  <polygon class="st1" points="46.21 284.97 112.76 351.53 112.76 351.53 112.76 351.53 112.76 113.85 46.21 47.29 46.21 284.97"/>
+  </g>
+</svg>

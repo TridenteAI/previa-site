@@ -1,0 +1,298 @@
+/* Tridente.ag · páginas institucionais (A Tridente, Competências, Clientes, Contato), página comum e 404.
+   O sistema (tokens, .titulo, .assin, .botao, .faixa, .hastes, .cena, entradas) está em site.css; aqui só o desenho de cada página.
+   Cada página tem um momento escuro: as hastes (A Tridente), a abertura (Competências e Contato), a vitrine de marcas (Clientes). */
+
+/* ---------- comum ---------- */
+/* frase de apoio: o mesmo corpo maior da home */
+:is(.at-abre__pe, .at-hastes__texto, .at-cultura__corpo, .at-dif__lista, .cp-abre__texto, .cl__cab, .ct-abre__frase, .ct-bloco__cab) p,
+.cp__texto > p, .nf__frase { margin: 0; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; }
+/* ordem de entrada dos filhos que vêm do editor (sem --i no HTML) */
+:is(.at-hastes__texto ul, .at-cultura__corpo, .at-dif__lista) > :nth-child(2) { --n: 1; }
+:is(.at-hastes__texto ul, .at-cultura__corpo, .at-dif__lista) > :nth-child(3) { --n: 2; }
+:is(.at-cultura__corpo, .at-dif__lista) > :nth-child(4) { --n: 3; }
+:is(.at-cultura__corpo, .at-dif__lista) > :nth-child(n + 5) { --n: 4; }
+.at-dif__lista > :nth-child(n + 7) { --n: 6; }
+
+/* leitura: título à esquerda, texto do editor numa coluna (page.php e blocos a mais das outras páginas) */
+.leitura { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s7) var(--g); padding: var(--secao) var(--m); }
+.leitura > :first-child { grid-column: 1 / span 5; align-self: start; position: sticky; top: calc(var(--topo) + var(--s5)); }
+.leitura .num { margin: var(--s5) 0 0; color: var(--suave); }
+.texto { grid-column: 7 / -1; max-width: 68ch; }
+.texto > :first-child { margin-top: 0; }
+.texto :is(p, ul, ol, table, pre) { margin: 0 0 1.1em; }
+.texto :is(h2, h3, h4) { margin: 2.2em 0 .6em; font: 600 clamp(1.125rem, 1.5vw, 1.5rem)/1.3 var(--f-texto); }
+.texto :is(h3, h4) { font-size: inherit; }
+.texto a { color: var(--elo); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.texto :is(ul, ol) { padding-left: 1.2em; }
+.texto li { margin-bottom: .4em; }
+.texto li::marker { color: var(--suave); }
+.texto blockquote { margin: 2em 0; padding: var(--s5) 0; border-block: 1px solid var(--fio); }
+.texto blockquote > :last-child { margin-bottom: 0; }
+.texto figure { margin: 2em 0; }
+.texto figcaption { margin-top: var(--s2); color: var(--suave); font: 500 var(--t-mono)/1.3 var(--f-mono); }
+.texto .wp-block-table { overflow-x: auto; }
+.texto table { width: 100%; border-collapse: collapse; }
+.texto :is(th, td) { padding: .6em 1em .6em 0; border-bottom: 1px solid var(--fio); text-align: left; vertical-align: top; }
+.texto hr { margin: 2.5em 0; border: 0; border-top: 1px solid var(--fio); }
+
+/* ---------- A Tridente ---------- */
+/* abertura: só tipo sobre papel, pousado no pé da tela; a cena escura das hastes sobe por cima (.cena) */
+/* o título ocupa a folha: a linha pesada tem a largura útil (5,31 em) e as três linhas cabem na altura da tela */
+.at-abre { min-height: calc(100svh - var(--topo)); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); padding: var(--s5) var(--m) var(--s6); }
+.at-abre .assin { font-size: min(calc((var(--lv) - 2 * var(--m)) / 5.35), calc((100svh - 15rem) / 2.58)); }
+.at-cola { white-space: nowrap; }
+.at-abre__pe p { max-width: 36ch; }
+
+/* as três hastes: sobem enquanto a cena entra na tela (chega ao topo já com o símbolo de pé); depois a cena fica presa
+   por uma tela de rolagem e acende uma linha por vez (estratégia, criatividade, tecnologia). Nada começa apagado:
+   a linha que ainda não acendeu fica em 60%. --p vem do script (0 a 1: quanto do bloco já passou pela tela). */
+.at-hastes { position: relative; z-index: 1; background: var(--abissal); color: #fff; --q: clamp(0, calc((var(--p, 1) - .42) / .2), 1); }
+.at-hastes__palco { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: center; min-height: 100svh; padding: calc(var(--topo) + var(--s4)) var(--m) var(--s7); }
+.at-hastes__texto { grid-column: 1 / span 7; grid-row: 1; }
+.at-hastes__texto .titulo { font-size: min(11vw, 16svh); }  /* duas linhas na largura da coluna, sem passar da altura da tela */
+.at-hastes__simbolo { grid-column: 8 / -1; grid-row: 1; justify-self: end; position: relative; width: min(100%, (100svh - var(--topo) - var(--s9)) * .761); aspect-ratio: 761 / 1000; background: var(--navy); --o: 0; }
+.at-hastes__simbolo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.at-estreito { display: none; }
+.at-hastes__texto > p { margin-top: var(--s5); max-width: 34ch; color: var(--suave); }
+.at-hastes__texto ul { margin: var(--s6) 0 0; padding: 0; max-width: 30rem; list-style: none; }
+.at-hastes__texto li { display: flex; align-items: center; gap: var(--s4); min-height: clamp(2.75rem, 6svh, 3.5rem); border-top: 1px solid var(--fio); color: var(--suave); }
+.at-hastes__texto li:last-child { border-bottom: 1px solid var(--fio); }
+.at-hastes__texto li strong { flex: 0 0 8.5em; color: #fff; font-weight: 600; }
+/* o símbolo em miniatura diz qual haste é a da linha */
+.at-hastes__texto li::before { content: ""; flex: none; width: 1.125rem; height: 1.5rem; --apagada: rgb(255 255 255 / .28);
+  background: linear-gradient(var(--h1, var(--apagada)) 0 0) 0 12% / 20% 56% no-repeat, linear-gradient(var(--h2, var(--apagada)) 0 0) 50% 0 / 20% 100% no-repeat, linear-gradient(var(--h3, var(--apagada)) 0 0) 100% 12% / 20% 56% no-repeat; }
+.at-hastes__texto li:nth-child(1) { --h1: var(--turquesa); }
+.at-hastes__texto li:nth-child(2) { --h2: var(--turquesa); }
+.at-hastes__texto li:nth-child(3) { --h3: var(--turquesa); }
+.at-hastes__texto ul ~ p { color: #fff; }
+/* as hastes sobem logo no começo da entrada (uma depois da outra): com meia cena na tela, duas já estão de pé */
+.anima .at-hastes__simbolo { --el: clamp(0, calc((.14 - var(--p, 1)) / .14), 1); --ec: clamp(0, calc((.19 - var(--p, 1)) / .16), 1); --er: clamp(0, calc((.24 - var(--p, 1)) / .18), 1); }
+.anima .at-hastes__texto li { opacity: calc(.6 + .4 * clamp(0, calc(var(--q) * 4 - var(--n, 0)), 1)); }
+.anima .at-hastes__texto ul ~ p { opacity: calc(.6 + .4 * clamp(0, calc(var(--q) * 4 - 3), 1)); }
+/* tela larga e alta o bastante: a cena prende por uma tela (bloco de 200svh: chega ao topo em --p = 1/3, solta em 2/3) */
+@media (min-width: 700px) and (min-height: 600px) {
+  .anima .at-hastes { height: 200svh; --q: clamp(0, calc((var(--p, 1) - .3) / .3), 1); }
+  .anima .at-hastes__palco { position: sticky; top: 0; height: 100svh; min-height: 0; }
+}
+
+/* cultura: quatro frases, uma por fio */
+.at-cultura { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s7) var(--g); padding: var(--secao) var(--m); }
+.at-cultura h2 { grid-column: 1 / span 5; align-self: start; position: sticky; top: calc(var(--topo) + var(--s5)); }
+.at-cultura__corpo { grid-column: 7 / -1; }
+.at-cultura__corpo p { padding: var(--s5) 0; border-top: 1px solid var(--fio); }
+.at-cultura__corpo p:last-child { border-bottom: 1px solid var(--fio); }
+.anima :is(.at-cultura__corpo, .at-dif__lista) > * { transition: opacity 700ms var(--vetor) calc(var(--n, 0) * 90ms), transform var(--d-palavra) var(--vetor) calc(var(--n, 0) * 90ms); }
+.anima :is(.at-cultura__corpo, .at-dif__lista):not(.visto) > * { opacity: 0; transform: translateY(1.5rem); }
+
+/* quem faz: só existe quando o editor traz fotos (page-a-tridente.php); grade de quatro, retrato 4:5, nome e cargo */
+.at-quem { position: relative; z-index: 1; padding: 0 var(--m) var(--secao); }
+.at-quem__grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s7) var(--g); margin: var(--s7) 0 0; padding: 0; list-style: none; }
+.at-quem__grade img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--nevoa); }
+.at-quem__grade p { margin: var(--s3) 0 0; color: var(--suave); line-height: 1.35; }
+.at-quem__grade b { display: block; color: var(--tinta); font-weight: 600; }
+
+/* o que os trabalhos provam: título e o caminho para os trabalhos na mesma linha de base; depois o nome em tipo leve,
+   a prova ao lado, um fio por linha */
+.at-dif { position: relative; z-index: 1; padding: 0 var(--m) var(--secao); }
+.at-dif__cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--g); }
+.at-dif__lista { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: var(--s7); border-bottom: 1px solid var(--fio); }
+.at-dif__lista > * { grid-column: 1 / -1; margin: 0; padding: var(--s5) 0; border-top: 1px solid var(--fio); }
+.at-dif__lista h3 { grid-column: 1 / span 6; padding-right: var(--g); font: 250 var(--t-titulo)/1.04 var(--f-titulo); text-transform: uppercase; }
+.at-dif__lista h3 + p { grid-column: 7 / -1; padding-left: calc(var(--g) / 2); color: var(--suave); }  /* sem calha (o fio não quebra): o recuo põe o texto no eixo da coluna 7 */
+
+/* ---------- Competências ---------- */
+.cp-abre { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s5) var(--g); align-items: end; padding: var(--s9) var(--m) var(--s7); background: var(--navy); --fundo: var(--navy); }
+.cp-abre h1 { grid-column: 1 / span 7; }
+.cp-abre__texto { grid-column: 1 / span 5; grid-row: 2; color: var(--suave); }
+.cp-indice { grid-column: 9 / -1; grid-row: 1 / span 2; }
+.cp-indice ol { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--fio); }
+.cp-indice li { border-top: 1px solid var(--fio); }
+.cp-indice a { display: grid; grid-template-columns: 2.5ch minmax(0, 1fr) auto; align-items: center; gap: var(--s4); min-height: 2.75rem; font-weight: 500; text-decoration: none; }
+.cp-indice .seta { transform: rotate(90deg); }
+.cp-indice a:hover > .seta { transform: rotate(90deg) translateX(.2em); }
+
+.cp-lista { position: relative; z-index: 1; padding: 0 var(--m); }
+.cp { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; column-gap: var(--g); padding: var(--s5) 0 var(--s8); border-top: 1px solid var(--fio); scroll-margin-top: 0; }  /* o html já tem scroll-padding-top */
+.cp:first-child { padding-top: var(--s8); border-top: 0; }
+.cp__texto { grid-column: 1 / span 4; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+.cp h2 { margin: 0; font: 250 var(--t-titulo)/1.04 var(--f-titulo); text-transform: uppercase; }
+.cp__texto > .cp__frase { margin-top: var(--s4); max-width: 30ch; color: var(--suave); }
+.cp__n { margin: 0 0 var(--s3); color: var(--suave); }
+.cp__serv { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 0; padding: 0; list-style: none; }
+.cp__serv li { padding: .3rem .65rem; border: 1px solid var(--fio); font: 500 var(--t-mono)/1.3 var(--f-mono); letter-spacing: .02em; }
+/* como fazemos: a integração das áreas e as três pontas do símbolo, que sobem com a rolagem */
+.cp-como { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: end; padding: var(--secao) var(--m); background: var(--abissal); }
+.cp-como__texto { grid-column: 1 / span 6; }
+.cp-como__texto > .num { margin: 0 0 var(--s4); color: var(--suave); }
+.cp-como__texto p:not(.num) { margin: var(--s5) 0 0; max-width: 46ch; color: var(--suave); font-size: var(--t-corpo); line-height: 1.6; }
+.cp-como__pontas { grid-column: 10 / -1; }
+.cp-como__hastes { width: 100%; aspect-ratio: 761 / 1000; background: linear-gradient(180deg, var(--turquesa), var(--azul)); --o: 0; --w3: 0px; }
+.anima .cp-como__hastes { --el: clamp(0, 1 - var(--p, 1) * 2.4, 1); --ec: clamp(0, 1.2 - var(--p, 1) * 2.4, 1); --er: clamp(0, 1.4 - var(--p, 1) * 2.4, 1); }
+.cp-como__pontas ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--s4) 0 0; padding: 0; list-style: none; text-align: center; }
+/* áreas sem trabalho publicado: colunas de texto, sem peça */
+.cp-dados { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g); padding: var(--secao) var(--m); background: var(--navy); --fundo: var(--navy); }
+.cp-dado { padding-top: var(--s4); border-top: 1px solid var(--fio); scroll-margin-top: var(--s4); }
+.cp-dado h2 { margin: 0; font: 250 clamp(1.75rem, 2.6vw, 2.75rem)/1.04 var(--f-titulo); text-transform: uppercase; text-wrap: balance; }
+.cp-dado > p:not(.num) { margin: var(--s4) 0 0; color: var(--suave); line-height: 1.5; }
+/* a lista de provas pousa na base da peça grande (mídia e legenda): as duas colunas acabam na mesma linha.
+   Se o texto for mais alto que a peça, a sobra vai para baixo da legenda (linha 1fr): a legenda não desgruda da mídia. */
+.cp__provas { margin: auto 0 0; padding: var(--s6) 0 0; list-style: none; }
+.cp__provas li { border-top: 1px solid var(--fio); }
+.cp__provas a { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; align-items: center; gap: var(--s4); min-height: 44px; padding: var(--s3) 0; font-size: 1rem; line-height: 1.35; text-decoration: none; }
+.cp__provas img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.cp b { display: block; font-weight: 600; }
+.cp__peca { grid-column: 6 / -1; grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; text-decoration: none; }
+/* texto mais alto que a peça: a foto cresce e a legenda continua na base da lista */
+.cp__midia { display: block; overflow: hidden; align-self: stretch; width: 100%; aspect-ratio: 16 / 9; background: var(--nevoa); }
+.cp__midia > * { width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); transition: transform var(--d-troca) var(--vetor); }
+.cp__peca:hover .cp__midia > * { transform: scale(1.03); }
+.cp__leg { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding-top: var(--s3); }
+.cp__leg .seta, .cp__provas .seta { color: var(--elo); }
+
+/* ---------- Clientes ---------- */
+/* folha de papel com o título e, embaixo, a vitrine de marcas (estilos em site.css) */
+.cl { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); padding: 0 var(--m); }
+.cl__folha { grid-column: 1 / -1; padding-top: var(--s8); }
+.cl__cab { margin-bottom: var(--s7); }
+.cl__cab p { margin-top: var(--s5); max-width: 32ch; color: var(--suave); }
+.cl__grupo { margin: var(--s7) 0 var(--s3); color: var(--suave); }
+.cl__folha { padding-bottom: var(--secao); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes corta { from { clip-path: var(--lamina-fechada); } to { clip-path: var(--lamina-aberta); } }
+  .anima .form__ok { animation: corta var(--d-lamina) var(--corte) both; }
+}
+
+/* ---------- Contato ---------- */
+/* abertura: a mesma pergunta e o mesmo gesto das hastes que fecham a home, agora com os canais diretos */
+.ct-abre { position: relative; overflow: clip; min-height: calc(100svh - var(--topo)); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; column-gap: var(--g); align-items: end; padding: var(--s5) var(--m) var(--s4); background: var(--abissal); }
+.ct-abre__texto { grid-column: 1 / span 7; grid-row: 1; padding-bottom: var(--s7); }
+.ct-abre__hastes { grid-column: 8 / -1; grid-row: 1; align-self: center; justify-self: end; width: min(100%, 47svh); aspect-ratio: 761 / 1000; background: linear-gradient(180deg, var(--turquesa), var(--azul)); --o: 0;
+  transition: --el 700ms var(--vetor) 120ms, --ec 700ms var(--vetor) 200ms, --er 700ms var(--vetor) 280ms; }
+.anima .ct-abre:not(.visto) .ct-abre__hastes { --el: 1; --ec: 1; --er: 1; }
+.anima .ct-abre__hastes { transform: translateY(calc(max(0, var(--p, .5) - .5) * 36svh)); }  /* ao rolar, as hastes descem na direção do formulário */
+.ct-abre__frase p { margin: var(--s5) 0 var(--s6); max-width: 30ch; color: var(--suave); }
+.ct-abre__acoes { display: flex; flex-wrap: wrap; gap: var(--s3); margin: 0; }
+.ct-canais { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; gap: 0 var(--s7); padding: var(--s2) 0 0; list-style: none; }
+.ct-canais a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: transparent; transition: text-decoration-color var(--d-micro); }
+.ct-canais a:hover { text-decoration-color: currentColor; }
+
+/* blocos de formulário: chamada à esquerda (fica presa), campos à direita; um fio separa os dois blocos */
+.ct-bloco { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s7) var(--g); padding: var(--secao) var(--m); color-scheme: light; }
+.ct-bloco:focus { outline: 0; }
+.ct-bloco + .ct-bloco { background-image: linear-gradient(var(--fio) 0 0); background-size: calc(100% - 2 * var(--m)) 1px; background-position: 50% 0; background-repeat: no-repeat; }
+.ct-bloco__cab { grid-column: 1 / span 5; align-self: start; position: sticky; top: calc(var(--topo) + var(--s5)); }
+.ct-bloco__cab p { margin-top: var(--s5); max-width: 28ch; color: var(--suave); }
+.form { grid-column: 7 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--g); align-content: start; }
+.form > * { margin: 0; }
+.campo { display: flex; flex-direction: column; }
+.campo--largo, .campo--aceite, .form__pe, .form__aviso, .form__ok { grid-column: 1 / -1; }
+.campo label { margin-bottom: var(--s2); font-size: 1rem; font-weight: 500; }  /* a folga guarda o contorno de foco do campo */
+.campo label span { color: var(--suave); font-weight: 400; }
+.campo :is(input:not([type="checkbox"]), textarea) { width: 100%; min-height: 3rem; padding: .55rem 0; border: 0; border-bottom: 1px solid var(--tinta); border-radius: 0; background: none; color: inherit; font: inherit; }
+.campo textarea { min-height: 8.5rem; resize: vertical; }
+.campo :is(input, textarea):focus-visible { outline-color: var(--cobalto); }
+.campo :is(input, textarea)[aria-invalid="true"] { border-bottom-width: 3px; }
+.campo__erro { margin-top: var(--s2); font-size: 1rem; font-weight: 500; }
+.campo__erro:empty { display: none; }
+.campo__erro::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .5em; background: currentColor; clip-path: polygon(0 0, 55% 0, 100% 45%, 100% 100%, 0 100%); }
+.campo--aceite { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--s3); min-height: 44px; }
+.campo--aceite input { appearance: none; display: grid; place-content: center; width: 1.5rem; height: 1.5rem; margin: 0; border: 1px solid var(--tinta); border-radius: 0; background: none; cursor: pointer; }
+.campo--aceite input::before { content: ""; width: .75rem; height: .75rem; background: var(--fundo); clip-path: polygon(8% 52%, 22% 38%, 40% 56%, 78% 14%, 92% 28%, 40% 84%); transform: scale(0); transition: transform var(--d-micro) var(--vetor); }
+.campo--aceite input:checked { background: var(--tinta); }
+.campo--aceite input:checked::before { transform: none; }
+.campo--aceite input[aria-invalid="true"] { border-width: 3px; }
+.campo--aceite label { margin: 0; padding: .7rem 0; font-weight: 400; cursor: pointer; }
+.campo--aceite a { color: var(--elo); text-underline-offset: .22em; }
+.campo--aceite .campo__erro { grid-column: 1 / -1; }
+.form [aria-disabled="true"] { opacity: .55; pointer-events: none; }
+.form__aviso { padding: var(--s4) var(--s5); border: 1px solid var(--tinta); font-weight: 500; }
+.form__aviso:empty { display: none; }
+.form__aviso a { color: var(--elo); }
+.form.enviado > :not(.form__ok) { display: none; }
+.form__ok { padding: var(--s6) 0; border-block: 1px solid var(--fio); outline: 0; }
+.form__ok p + p { margin: var(--s4) 0 0; }
+
+/* ---------- 404: o fio segue reto e se perde em 45° ---------- */
+.nf { position: relative; overflow: clip; min-height: calc(100svh - var(--topo)); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: var(--s5) var(--m) var(--s8); background: var(--abissal); }
+.nf > p { margin: 0; }
+/* o fio mora dentro das margens da página: nasce na margem esquerda e é cortado na direita */
+.nf__fio { position: absolute; inset: 0 var(--m); overflow: clip; pointer-events: none; --y: 30%; --x: 56%; }
+.nf__fio::before, .nf__fio::after { content: ""; position: absolute; left: 0; top: var(--y); width: var(--x); height: 1px; background: rgb(255 255 255 / .55); transform-origin: 0 50%; transition: transform 700ms var(--corte); }
+.nf__fio::after { left: var(--x); width: 200vmax; transform: rotate(45deg); transition: transform var(--d-lamina) var(--corte) 620ms; }
+.anima .nf:not(.visto) .nf__fio::before { transform: scaleX(0); }
+.anima .nf:not(.visto) .nf__fio::after { transform: rotate(45deg) scaleX(0); }
+.nf__codigo { position: absolute; left: var(--m); top: calc(30% - 2rem); color: var(--suave); }
+.nf .nf__frase { margin: var(--s5) 0 var(--s6); max-width: 30ch; color: var(--suave); }
+
+/* ---------- telas estreitas: uma coluna, a peça de borda a borda, o movimento continua ligado à rolagem ---------- */
+@media (max-width: 899px) {
+  .at-abre .assin { font-size: min(calc((var(--lv) - 2 * var(--m)) / 3.8), calc((100svh - 14rem) / 3.5)); }  /* tablet: quatro linhas, "FALA POUCO E" na largura útil */
+  .leitura, .at-cultura, .ct-bloco { display: block; }
+  .leitura > :first-child, .at-cultura h2, .ct-bloco__cab { position: static; margin-bottom: var(--s7); }
+
+  .at-quem__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s6); }
+  .at-dif__lista { display: block; }
+  .at-dif__lista h3 { padding: var(--s5) 0 0; }
+  .at-dif__lista h3 + p { padding: var(--s3) 0 var(--s5); border-top: 0; }
+
+  .cp-abre { display: block; padding-top: var(--s8); }
+  .cp-como { display: block; }
+  .cp-como__pontas { width: min(100%, 16rem); margin-top: var(--s7); }
+  .cp-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s7); }
+  .cp__n, .cp__serv { order: 0; }
+  .cp-abre__texto { margin: var(--s5) 0 var(--s7); }
+  .cp { display: flex; flex-direction: column; padding-bottom: var(--s7); }
+  .cp:first-child { padding-top: var(--s7); }
+  .cp__texto { display: contents; }
+  .cp__texto > p { max-width: none; }
+  .cp__peca { order: 1; display: block; margin: var(--s5) calc(-1 * var(--m)) 0; }
+  .cp__leg { padding-inline: var(--m); }
+  .cp__provas { order: 2; margin-top: var(--s5); padding-top: 0; }
+  .cp__provas li:last-child { border-bottom: 1px solid var(--fio); }
+
+  .cl { display: block; padding: 0; }
+  .cl__folha { padding: var(--s7) var(--m) var(--secao); }
+
+  /* a pergunta à esquerda e as hastes à direita, com a mesma base, de margem a margem; o resto em linhas inteiras */
+  .ct-abre { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr; column-gap: var(--s4); padding-top: var(--s6); }
+  .ct-abre__texto { display: contents; }
+  .ct-abre .assin { grid-column: 1; grid-row: 1; }
+  .ct-abre__hastes { grid-column: 2; grid-row: 1; align-self: end; width: auto; height: min(46svh, 50vw); }
+  .anima .ct-abre__hastes { transform: translateY(calc(max(0, var(--p, .5) - .5) * -24svh)); }  /* aqui o formulário está embaixo do texto: ao rolar, as hastes sobem para o vazio acima delas */
+  .ct-abre__frase, .ct-abre__acoes, .ct-canais { grid-column: 1 / -1; grid-row: auto; }
+  .ct-abre__acoes { margin-bottom: var(--s6); }
+  .ct-canais { gap: 0 var(--s5); }
+  .form { grid-template-columns: 1fr; }
+
+  .nf__fio { right: 30%; --y: 24%; --x: 48%; }  /* no celular o fio acaba antes do canto do menu */
+  .nf__codigo { top: calc(24% - 2rem); }
+}
+/* celular: o símbolo ocupa a largura útil, como na home, e o texto vem embaixo no mesmo eixo; sem prender, a rolagem
+   sobe as hastes e acende as linhas enquanto o bloco passa */
+@media (max-width: 699px) {
+  .at-hastes__palco { display: flex; flex-direction: column; align-items: stretch; gap: var(--s6); min-height: 0; padding: calc(var(--topo) + var(--s4)) var(--m) var(--s8); }
+  .at-hastes__simbolo { order: -1; width: 100%; }
+  .at-hastes__texto .titulo { font-size: var(--t-titulo); }
+  .at-hastes__texto > p { margin-top: var(--s4); font-size: 1rem; }
+  .at-hastes__texto ul { margin-top: var(--s5); max-width: none; }
+  .at-hastes__texto li strong { flex-basis: 7.5em; }
+}
+@media (max-width: 599px) {
+  .at-largo { display: none; }
+  .at-estreito { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .cp__midia > *, .ct-abre__hastes, .nf__fio::before, .nf__fio::after { transition: none; } }
+
+/* no celular o título vira cinco linhas na largura útil ("A TRIDENTE" tem 2,92 em): a folha não fica vazia */
+@media (max-width: 599px) {
+  .at-abre .assin { font-size: calc((var(--lv) - 2 * var(--m)) / 3); }
+  .ct-abre__acoes .botao { flex: 1 1 100%; }
+}
+
+/* mouse: o campo responde antes do clique; a peça das competências aproxima */
+@media (hover: hover) {
+  .campo :is(input:not([type="checkbox"]), textarea) { transition: border-color var(--d-ui), box-shadow var(--d-ui); }
+  .campo :is(input:not([type="checkbox"]), textarea):hover { border-bottom-color: var(--cobalto); box-shadow: 0 1px 0 var(--cobalto); }
+  .cp__midia > * { transition: transform var(--d-palavra) var(--vetor); }
+}
+@media (max-width: 599px) { .cp-dados { grid-template-columns: minmax(0, 1fr); } }

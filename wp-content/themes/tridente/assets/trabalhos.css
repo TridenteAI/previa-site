@@ -1,0 +1,282 @@
+/* Tridente.ag · índice de trabalhos e página de cliente. O sistema (tokens, botão, elo, lâmina) está em site.css. */
+
+/* ---------- cabeçalho: título à esquerda, frase no pé da última linha dele ---------- */
+.indice {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s5) var(--g);
+  align-items: end;
+  padding: clamp(2rem, 9vh, 5.5rem) var(--m) clamp(2rem, 6vh, 3.5rem);
+}
+.indice h1 { grid-column: 1 / span 9; }
+/* nome de cliente: a maior palavra nunca passa da largura útil (--pal = letras dela; .6em por letra em 900) */
+.indice--cliente h1 { font-size: min(var(--t-display), (var(--lv) - 2 * var(--m)) / (var(--pal, 8) * .6)); overflow-wrap: anywhere; }
+/* a última linha pousa na linha de base do título */
+.indice__texto { grid-column: 10 / -1; margin: 0 0 calc(var(--t-display) * .06 - .475em); color: var(--suave); }
+.indice__texto p { margin: 0; }
+.indice__logo { width: auto; max-height: 4rem; margin-bottom: var(--s4); }
+
+/* ---------- filtros: categorias em botões, cliente e ano em seletor nativo, visão em grade ou lista ---------- */
+.filtros { margin: 0 var(--m); }
+html:not(.js) [data-so-js] { display: none; }  /* filtros só com JavaScript; a classe .js vem do <head>, então a barra já nasce no tamanho final (sem salto de layout) */
+.filtros__tipos { display: flex; flex-wrap: wrap; gap: 0 var(--s5); border-top: 1px solid var(--fio); }
+/* opção ativa: uma régua com a ponta a 45°, como a de progresso; o texto fica sempre na margem */
+.filtro {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 44px;
+  min-height: 3.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--suave);
+  transition: color var(--d-ui) var(--corte);
+}
+.filtro::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--tinta);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--d-troca) var(--vetor);
+}
+.filtro:hover, .filtro[aria-pressed="true"] { color: var(--tinta); }
+.filtro[aria-pressed="true"]::after { transform: none; }
+.filtro .num { font-size: .75rem; }
+.filtros__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s5);
+  min-height: 3.5rem;
+  border-block: 1px solid var(--fio);
+}
+.filtros__linha > p { margin: 0 auto 0 0; }
+.filtros__linha .elo { font-size: 1rem; }
+.filtros__campos { display: flex; align-items: center; gap: 0 var(--s6); }
+.vista { display: flex; gap: 0 var(--s4); margin-left: var(--s4); }
+.vista .filtro:last-child { justify-content: flex-end; }  /* a última palavra encosta na margem */
+.campo { display: inline-flex; align-items: center; gap: var(--s3); color: var(--suave); font-size: 1rem; }
+.campo select {
+  appearance: none;
+  min-height: 44px;
+  max-width: 14rem;
+  padding: 0 1.5rem 0 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--tinta);
+  font: 600 1rem/1.2 var(--f-texto);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.75'/%3E%3C/svg%3E") no-repeat right .1rem center / .75rem;
+}
+
+/* ---------- grade: 12 colunas, ritmo 7+5 · 6+6 · 5+7 · 12 ----------
+   Cada cartão ocupa quatro linhas da grade por subgrid: peça, cliente, título e metadados. Numa mesma fila, todas as
+   peças têm a mesma altura e cada linha de texto começa na mesma altura nos dois cartões, com ou sem ano, com o
+   cliente em uma ou em duas linhas. A fila tem a altura da peça de 16:9; a vizinha, mais estreita, estica até ela.
+   O ritmo conta só os cartões à vista (":nth-child(... of :not([hidden]))"), então continua valendo com filtro.
+   O campo "proporção" do case manda na fila dele: o cartão toma a largura e a proporção pedidas e o par fica com o
+   resto (data-par, calculado só em trabalhos.js), então a fila fecha sempre de margem a margem. */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+  margin: 0;
+  padding: var(--s6) var(--m) var(--s7);
+  list-style: none;
+}
+.cartao {
+  position: relative;
+  grid-column: span var(--col, 6);
+  grid-row: span 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* minmax(0): palavra comprida no texto não alarga a peça */
+  grid-template-rows: subgrid;
+}
+.cartao__midia {
+  position: relative;
+  align-self: stretch;
+  width: 100%;  /* a largura é a da coluna, exata; só a altura acompanha a vizinha */
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: var(--ar, 16 / 9);
+  background: var(--navy);
+}
+.cartao__midia :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--foco, 50% 50%);  /* ponto focal do case: o assunto fica no recorte */
+}
+.cartao__midia video { opacity: 0; transition: opacity var(--d-ui); }
+.cartao__midia video.toca { opacity: 1; }
+.cartao__dur { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1; }  /* duração do filme, sobre o pôster */
+.cartao__texto { grid-row: 2 / span 3; display: grid; grid-template-rows: subgrid; align-content: start; padding: var(--s3) 0 var(--s7); }
+.cartao__cliente { margin: 0 0 var(--s1); font-weight: 600; }
+.cartao h2 { font-size: calc(var(--t-titulo) * .5); line-height: 1; }
+.cartao h2 a { color: inherit; text-decoration: none; outline: 0; }
+/* o cartão inteiro leva ao case: o link do título cobre o texto e .cartao__elo cobre a capa. Cada um preso ao seu bloco,
+   porque um link só, esticado do texto até a capa, mudava de lugar no fim da animação do texto (salto de layout). */
+.cartao__texto { position: relative; }
+.cartao h2 a::after, .cartao__elo { content: ""; position: absolute; inset: 0; z-index: 2; }
+.cartao:has(a:focus-visible) { outline: 2px solid; outline-offset: 4px; }
+.cartao__meta { min-height: 1.3em; margin: var(--s2) 0 0; color: var(--suave); }  /* a linha existe mesmo sem dado */
+.cartao__tipos:not(:empty) + .cartao__ano:not(:empty)::before,
+:is(.cartao__tipos, .cartao__ano):not(:empty) ~ .cartao__tempo:not(:empty)::before { content: "· "; }
+/* na grade a duração já está sobre o pôster: aqui fica só para o leitor de tela */
+.cartao__tempo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 900px) {
+  .cartao:is(:nth-child(7n+1 of :not([hidden])), :nth-child(7n+6 of :not([hidden]))) { --col: 7; }
+  .cartao:is(:nth-child(7n+2 of :not([hidden])), :nth-child(7n+5 of :not([hidden]))) { --col: 5; --ar: 4 / 3; }
+  /* proporção pedida no painel: só com script, que é quem acerta o par da fila (sem ele vale o ritmo padrão) */
+  .js .cartao.cartao[data-proporcao="paisagem"] { --col: 7; --ar: 16 / 9; }
+  .js .cartao.cartao[data-proporcao="retrato"] { --col: 5; --ar: 4 / 5; }
+  .js .cartao.cartao[data-proporcao="quadrado"] { --col: 6; --ar: 1; }
+  .js .cartao.cartao[data-proporcao="largo"] { --col: 12; --ar: 21 / 9; }
+  /* o par fica com o resto da fila e estica até a altura de quem manda */
+  .js .cartao.cartao[data-par="paisagem"] { --col: 5; --ar: 4 / 3; }
+  .js .cartao.cartao[data-par="retrato"] { --col: 7; --ar: 16 / 9; }
+  .js .cartao.cartao[data-par="quadrado"] { --col: 6; --ar: 16 / 9; }
+  .js .cartao.cartao[data-par="largo"] { --col: 12; --ar: 21 / 9; }
+  /* quem sobra sozinho no fim fecha a linha */
+  .cartao:nth-child(7n of :not([hidden])),
+  .cartao:is(:nth-child(7n+1 of :not([hidden])), :nth-child(7n+3 of :not([hidden])), :nth-child(7n+5 of :not([hidden]))):nth-last-child(1 of :not([hidden])) {
+    --col: 12;
+    --ar: 21 / 9;
+  }
+  /* o segundo da fila entra logo depois do primeiro */
+  .cartao:is(:nth-child(7n+2 of :not([hidden])), :nth-child(7n+4 of :not([hidden])), :nth-child(7n+6 of :not([hidden]))) { --d: 120ms; }
+}
+
+/* ---------- lista: uma linha tipográfica por trabalho ----------
+   A mesma marcação da grade. No computador: cliente, título, disciplinas, ano e duração nas colunas da grade de 12; a
+   capa vira prévia, que abre pela lâmina na linha em que o ponteiro (ou o foco) está. No celular e no tablet em pé:
+   a capa em miniatura e o texto ao lado. */
+.grade--lista { display: block; padding-top: var(--s5); }
+.grade--lista .cartao {
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-rows: none;
+  column-gap: var(--s4);
+  align-items: start;
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--fio);
+}
+.grade--lista .cartao:nth-last-child(1 of :not([hidden])) { border-bottom: 1px solid var(--fio); }
+.grade--lista .cartao__midia { align-self: start; aspect-ratio: 1; }
+.grade--lista .cartao__dur { display: none; }
+.grade--lista .cartao__texto { grid-column: 2; grid-row: auto; display: block; padding: 0; }
+.grade--lista .cartao__tempo { position: static; width: auto; height: auto; clip-path: none; }
+@media (min-width: 900px) {
+  .grade--lista .cartao { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: baseline; padding: var(--s4) 0; }
+  .grade--lista .cartao:is(:hover, :focus-within) { z-index: 4; }
+  .grade--lista :is(.cartao__texto, .cartao__meta) { display: contents; }
+  .grade--lista .cartao__cliente { grid-column: 1 / span 3; margin: 0; }
+  .grade--lista .cartao h2 { grid-column: 4 / span 4; }
+  .grade--lista .cartao__tipos { grid-column: 8 / span 3; }
+  .grade--lista .cartao__ano { grid-column: 11; }
+  .grade--lista .cartao__tempo { grid-column: 12; text-align: right; }
+  .grade.grade--lista .cartao .cartao__meta > :is(.cartao__ano, .cartao__tempo)::before { content: none; }  /* cada dado na sua coluna: sem o ponto */
+  /* a prévia ocupa as colunas das disciplinas: cliente, título, ano e duração da linha continuam à vista */
+  .grade--lista .cartao__midia {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: calc((100% + var(--g)) * 7 / 12);
+    width: calc((100% + var(--g)) * 3 / 12 - var(--g));
+    aspect-ratio: 16 / 9;
+    translate: 0 -50%;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--d-ui), visibility 0s var(--d-ui);
+  }
+  .grade--lista .cartao:is(:hover, :focus-within) .cartao__midia { visibility: visible; opacity: 1; transition-delay: 0s; }
+}
+
+/* celular e tablet em pé: uma peça inteira, depois duas quadradas lado a lado */
+@media (max-width: 899px) {
+  .indice { display: block; padding-top: var(--s6); }
+  .indice__texto { margin: var(--s5) 0 0; max-width: 34ch; }
+  .grade { padding-top: var(--s5); }
+  .cartao { --col: 6; --ar: 1; }
+  .cartao:nth-child(3n+1 of :not([hidden])),
+  .cartao:nth-child(3n+2 of :not([hidden])):nth-last-child(1 of :not([hidden])) { --col: 12; --ar: 16 / 9; }
+  .cartao:nth-child(3n of :not([hidden])) { --d: 120ms; }
+  /* aqui o ritmo é outro (1 + 2): o campo "proporção" só muda a peça que já ocupa a fila inteira */
+  .cartao[data-proporcao="retrato"]:nth-child(3n+1 of :not([hidden])) { --ar: 4 / 5; }
+  .cartao[data-proporcao="quadrado"]:nth-child(3n+1 of :not([hidden])) { --ar: 1; }
+  .cartao__texto { padding-bottom: var(--s6); }
+  /* categorias numa fita que rola de lado (só ela, nunca a página); o item cortado na borda avisa que há mais.
+     O fio de cima fica na margem, não de borda a borda */
+  .filtros__tipos {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--m));
+    padding-inline: var(--m);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-top: 0;
+    background: linear-gradient(var(--fio) 0 0) var(--m) 0 / calc(100% - 2 * var(--m)) 1px no-repeat;
+  }
+  .filtros__tipos::-webkit-scrollbar { display: none; }
+  /* cliente e ano numa linha só, acima da contagem; a troca de visão fica na linha da contagem */
+  .filtros__linha { border-top: 0; }
+  .filtros__campos { order: -1; flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s5); border-block: 1px solid var(--fio); }
+  .campo { min-width: 0; }
+  .campo:first-child select { flex: 1; width: 100%; min-width: 0; max-width: none; }
+  .filtros__linha > p { min-height: 3rem; display: flex; align-items: center; }
+}
+@media (max-width: 599px) {
+  /* no celular a peça inteira vai de borda a borda da tela; o texto fica na margem */
+  .grade:not(.grade--lista) .cartao:nth-child(3n+1 of :not([hidden])) .cartao__midia,
+  .grade:not(.grade--lista) .cartao:nth-child(3n+2 of :not([hidden])):nth-last-child(1 of :not([hidden])) .cartao__midia {
+    width: auto;
+    margin-inline: calc(-1 * var(--m));
+  }
+}
+
+.vazio { padding: var(--s7) var(--m) var(--secao); }
+.vazio .titulo { margin-bottom: var(--s5); font-weight: 250; }
+
+/* ---------- movimento ----------
+   Entrada: a peça abre pela lâmina e o texto sobe (site.css). Com a rolagem, a capa desliza dentro da moldura (--p);
+   com o mouse, ela se aproxima e responde à posição (--mx, --my). O trecho do filme toca no hover; no toque, quando
+   o cartão cruza o meio da tela (trabalhos.js). --util aproxima o filme que traz tarja preta gravada, até a área
+   útil dele cobrir a moldura. */
+.anima .cartao__midia { --z: 1.08; }
+.anima .cartao__midia :is(img, video) {
+  scale: var(--z);
+  translate: calc(var(--mx, 0) * -1.2%) calc((var(--p, .5) - .5) * -5% + var(--my, 0) * -1.2%);
+  transition: scale var(--d-troca) var(--vetor), opacity var(--d-ui);
+}
+.anima .cartao__midia video { scale: calc(var(--z) * var(--util, 1)); transition: opacity var(--d-ui); }  /* a aproximação da tarja não se anima */
+@media (hover: hover) {
+  .anima .cartao:hover .cartao__midia { --z: 1.14; }
+  /* na grade, o cartão sob o mouse fica; os vizinhos recuam. A linha do título desenha da esquerda. */
+  .grade:not(.grade--lista) .cartao { transition: opacity var(--d-troca) var(--corte); }
+  .grade:not(.grade--lista):has(.cartao:hover) .cartao:not(:hover) { opacity: .42; }
+  .cartao h2 a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--d-troca) var(--vetor), color var(--d-ui); }
+  .cartao:hover h2 a { background-size: 100% 1px; }
+  .filtro { transition: color var(--d-ui), opacity var(--d-ui); }
+}
+@media (min-width: 900px) {
+  .anima .grade--lista .cartao__midia { clip-path: var(--lamina-fechada); transition: clip-path var(--d-troca) var(--corte), opacity var(--d-ui), visibility 0s var(--d-troca); }
+  .anima .grade--lista .cartao:is(:hover, :focus-within) .cartao__midia { clip-path: var(--lamina-aberta); transition-delay: 0s; }
+}
+@media (max-width: 899px) { .anima .grade.grade--lista .cartao .cartao__midia { clip-path: none; } }  /* a miniatura da lista não espera a lâmina */
+@media (prefers-reduced-motion: no-preference) {
+  /* troca de filtro ou de visão: os cartões que ficam chegam de novo, em escada */
+  .anima .grade.trocou .cartao:not([hidden]) { animation: chega var(--d-troca) var(--vetor) calc(var(--k, 0) * 50ms) both; }
+  @keyframes chega { from { opacity: 0; transform: translateY(1.25rem); } }
+}

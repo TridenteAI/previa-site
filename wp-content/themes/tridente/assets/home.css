@@ -1,0 +1,246 @@
+/* Tridente.ag · home (só na página inicial). O sistema está em site.css. */
+
+/* ---------- abertura: o reel entra pelas três hastes, abre, e na primeira rolagem fecha de novo nelas ---------- */
+.abre { position: relative; background: var(--abissal); }
+.abre__palco { position: relative; }
+.abre__filme { position: relative; height: 100svh; min-height: 30rem; overflow: hidden; background: var(--navy); }
+.abre__filme picture, .abre__filme img, .abre__filme video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.abre__filme video { opacity: 0; transition: opacity 600ms; }
+.abre__filme video.toca { opacity: 1; }
+/* o escuro fica só onde há texto: faixa do menu e canto inferior esquerdo. O resto do quadro é do filme.
+   O do menu não some quando o reel fecha nas hastes: o topo ainda é transparente e passa sobre a imagem. */
+.abre__filme::before, .abre__filme::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.abre__filme::before { z-index: 1; background: linear-gradient(180deg, rgb(3 8 20 / .72), rgb(3 8 20 / .5) 9%, transparent 24%); }
+.abre__filme::after { opacity: var(--o); background: linear-gradient(20deg, rgb(3 8 20 / .88) 6%, rgb(3 8 20 / .5) 36%, transparent 62%); }
+/* o texto ocupa a primeira tela inteira e pousa no pé dela (sem movimento, o posicionamento vem logo abaixo) */
+.abre__texto { position: absolute; inset: 0 var(--m) auto; z-index: 2; height: max(100svh, 30rem); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); pointer-events: none; }
+.abre__texto > * { pointer-events: auto; }
+.abre__barra { display: flex; align-items: center; gap: var(--s5); margin-top: clamp(1.25rem, 4vh, 2.5rem); padding-top: var(--s3); border-top: 1px solid rgb(255 255 255 / .28); }
+.abre__plano { flex: 1; min-width: 0; margin: 0 0 0 auto; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.abre__plano > span { display: inline-block; }
+.abre__pausa { flex: none; width: 3rem; padding: 0; justify-content: center; }
+.abre__pausa svg { fill: currentColor; }
+.abre__pausa .i-toca, .abre__pausa.parado .i-pausa { display: none; }
+.abre__pausa.parado .i-toca { display: block; }
+.abre__role { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.abre__role::after { content: ""; width: 1px; height: 1.5rem; margin-left: var(--s3); background: currentColor; transform-origin: 50% 0; }
+html:not(.js) .abre__role { display: none; }
+
+/* posicionamento: sem movimento é um bloco comum abaixo do reel */
+.posic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s5) var(--g); padding: var(--secao) var(--m); }
+.posic h2 { grid-column: 1 / span 6; }
+.posic__titulo { font-size: clamp(2.75rem, min(6.6vw, 11.5svh), 6.5rem); line-height: .92; }  /* três linhas: "ESTRATÉGIA," "CRIATIVIDADE" "E INOVAÇÃO." */
+.posic__titulo .pl { display: block; }
+.posic p { grid-column: 8 / -1; margin: 0; max-width: 34ch; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; color: var(--suave); }
+
+/* com movimento: o palco fica preso enquanto o reel fecha (78svh de rolagem) e dá meia tela para ler; depois a seleção sobe por cima */
+.anima .abre { height: 330svh; margin-bottom: -200svh; --fe: 0; }  /* a seleção gruda por cima do palco assim que o reel fecha */
+.anima .abre__palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.anima :is(.abre__palco, .selecao__palco) {
+  /* caixa do símbolo quando o reel fecha: à direita, na proporção oficial */
+  --bw: min(calc((var(--lv) - 2 * var(--m) - 11 * var(--g)) / 12 * 5 + 4 * var(--g)), 74svh * .761); --bh: calc(var(--bw) / .761);
+  --bx: calc(var(--lv) - var(--m) - var(--bw)); --by: calc((100svh - var(--bh)) / 2 + var(--topo) / 4); }
+.anima .abre__palco.entrando { --bx: calc((var(--lv) - var(--bw)) / 2); }  /* na entrada o símbolo nasce no centro */
+.anima .abre__filme { position: absolute; inset: 0; height: auto; background: none; --sx: var(--bx); --sy: var(--by); --sw: var(--bw); --sh: var(--bh); --o: calc(var(--ab) * (1 - var(--fe))); }
+.anima .abre__texto { opacity: clamp(0, calc(1 - var(--fe) * 4), 1); transform: translateY(calc(var(--fe) * -12svh)); }
+.anima .abre__texto { height: 100svh; }
+.anima .abre.sem-base .abre__barra { visibility: hidden; }  /* controle invisível não recebe foco; o h1 continua lido */
+.anima .posic { position: absolute; left: var(--m); top: var(--by); width: calc(var(--lv) - 3 * var(--m) - var(--bw)); height: var(--bh); padding: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--s5); }  /* o texto fica no meio da altura do símbolo */
+.anima .posic p { transition: opacity 700ms var(--vetor) 240ms, transform var(--d-palavra) var(--vetor) 240ms; }
+.anima .posic:not(.visto) p { opacity: 0; transform: translateY(1.5rem); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sobe-l { from { --el: 1; } }
+  @keyframes sobe-c { from { --ec: 1; } }
+  @keyframes sobe-r { from { --er: 1; } }
+  @keyframes abre { from { --ab: 0; } }
+  @keyframes ergue { from { transform: translateY(118%); } }
+  @keyframes surge { from { opacity: 0; } }
+  @keyframes pulsa { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.35); } }
+  /* hastes sobem (700 ms cada, 80 ms entre elas, curva vetor) e abrem (480 ms, curva corte) */
+  .anima:not(.ja-viu) .abre:not(.sem-intro) .abre__filme { animation: sobe-l 700ms var(--vetor) both, sobe-c 700ms var(--vetor) 80ms both, sobe-r 700ms var(--vetor) 160ms both, abre var(--d-troca) var(--corte) 760ms both; }
+  .anima:not(.ja-viu) .abre:not(.sem-intro) .abre__texto .pl > span { animation: ergue var(--d-palavra) var(--vetor) both; animation-delay: calc(900ms + var(--i) * var(--d-passo)); }
+  .anima:not(.ja-viu) .abre:not(.sem-intro) .abre__barra { animation: surge var(--d-troca) linear 1800ms both; }
+  .anima .abre__role::after { animation: pulsa 1800ms var(--corte) 2600ms infinite; }
+}
+
+@media (max-width: 899px) {
+  .abre__barra { flex-wrap: wrap; gap: var(--s3); }
+  .abre__plano { order: -1; flex: 1 0 100%; text-align: left; }
+  .abre__plano .so-largo { display: none; }
+  .abre__pausa { margin-left: auto; }
+  .abre__role { display: none; }
+  .abre__filme::after { background: linear-gradient(0deg, rgb(3 8 20 / .92) 10%, rgb(3 8 20 / .55) 34%, transparent 58%); }
+  .posic { display: block; }
+  .posic__titulo { font-size: min(14.5vw, 7svh); }
+  .posic p { margin-top: var(--s4); max-width: none; }
+  /* celular: o símbolo ocupa a largura útil no alto e o texto fica embaixo, no mesmo eixo */
+  .anima :is(.abre__palco, .selecao__palco) { --bw: min(calc(var(--lv) - 2 * var(--m)), calc((100svh - var(--topo) - 23.5rem) * .761));
+    --bx: calc((var(--lv) - var(--bw)) / 2); --by: calc(var(--topo) + var(--s2)); }
+  .anima .posic { top: calc(var(--by) + var(--bh) + var(--s5)); width: calc(var(--lv) - 2 * var(--m)); height: auto; display: block; }
+  .anima .posic p { font-size: 1rem; }
+}
+
+/* reel completo: com som, em <dialog> (foco preso e Esc são do navegador) */
+.reel { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: var(--topo) var(--m) var(--s5); border: 0; background: var(--abissal); color: #fff; --tinta: #fff; --fundo: var(--abissal); }
+.reel[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s4); }
+.reel::backdrop { background: var(--abissal); }
+.reel video { width: 100%; height: 100%; object-fit: contain; background: var(--abissal); }
+.reel__barra { display: flex; justify-content: flex-end; gap: var(--s3); }
+@media (prefers-reduced-motion: no-preference) { .reel[open] { animation: lamina var(--d-troca) var(--corte) both; } }
+
+/* ---------- seleção: todas as campanhas no gesto da abertura ----------
+   Uma por vez, no mesmo palco: a peça sobe pelas três hastes (por cima da anterior), abre em tela cheia e fecha de novo
+   no símbolo; o texto fica ao lado, na base dele. Fundo da marca em todas (sem cor por campanha).
+   Sem movimento é um bloco comum: peça à direita, texto à esquerda. */
+.selecao { position: relative; z-index: 1; background: var(--abissal); color: #fff; --tinta: #fff; --fundo: var(--abissal); --fio: rgb(255 255 255 / .28); }
+.proj { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: end; padding: var(--s7) var(--m); }
+.proj__filme { grid-column: 6 / -1; grid-row: 1; position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; background: var(--navy); }
+.proj__filme > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.proj__texto { grid-column: 1 / span 4; grid-row: 1; }
+.proj__faixa { margin: 0 0 var(--s4); padding-top: var(--s3); border-top: 1px solid var(--fio); }
+.proj__faixa b { margin-left: var(--s3); font-weight: 600; }
+.proj h3 { font-size: clamp(2.5rem, min(6vw, 10.5svh), 6rem); line-height: .92; text-wrap: balance; }
+.proj h3 a { color: inherit; text-decoration: none; }
+.proj__frase { margin: var(--s4) 0 0; max-width: 34ch; font-size: clamp(1.0625rem, 1.4vw, 1.375rem); line-height: 1.4; color: var(--suave); }
+.proj__pe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin: var(--s5) 0 0; }
+.proj__tipos { color: var(--suave); }
+@media (max-width: 899px) {
+  .proj { display: block; padding: var(--s6) var(--m); }
+  .proj__filme { margin: 0 calc(-1 * var(--m)) var(--s5); }
+  .proj h3 { font-size: min(10.5vw, 5.4svh); }
+  .proj__frase { font-size: 1rem; }
+}
+
+/* com movimento: um passo de rolagem por campanha (home.js escreve --el --ec --er e --po em cada .proj).
+   O palco gruda no instante em que a abertura termina de fechar, por cima dela e ainda transparente: a primeira campanha
+   sobe dentro das hastes do reel. Só depois (.cheia) o palco ganha fundo. */
+.anima .selecao { --passo: 200svh; height: calc((var(--n) - .2) * var(--passo) + 100svh); background: none; }
+.anima .selecao__palco { position: sticky; top: 0; height: 100svh; overflow: hidden; pointer-events: none; }
+.anima .selecao.cheia .selecao__palco { background: var(--abissal); }
+.anima .proj { position: absolute; inset: 0; display: block; padding: 0; --el: 1; --ec: 1; --er: 1; --po: 0; }
+.anima .proj:not(.perto) .proj__filme { display: none; }  /* fora de cena não carrega nem toca */
+.anima .proj__filme { position: absolute; inset: 0; aspect-ratio: auto; background: none; pointer-events: auto; --o: var(--po); --sx: var(--bx); --sy: var(--by); --sw: var(--bw); --sh: var(--bh); }
+.anima .proj__filme > * { transform: scale(calc(1.12 - var(--o) * .12)); transition: scale var(--d-palavra) var(--vetor); }
+.anima .proj__filme > video { background: var(--navy); }
+.anima .proj__filme::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--o);
+  background: linear-gradient(180deg, rgb(3 8 20 / .72), rgb(3 8 20 / .5) 9%, transparent 24%), linear-gradient(90deg, rgb(3 8 20 / .88) 0%, rgb(3 8 20 / .6) 30%, transparent 62%); }  /* aberto, o texto continua no meio da tela, à esquerda */
+.anima .proj__texto { position: absolute; z-index: 2; left: var(--m); top: var(--by); width: calc(var(--lv) - 3 * var(--m) - var(--bw)); height: var(--bh); display: flex; flex-direction: column; justify-content: center;
+  opacity: 0; transition: opacity var(--d-micro) linear; }
+.anima .proj.visto .proj__texto { opacity: 1; pointer-events: auto; transition: opacity var(--d-ui) linear 140ms; }
+.anima .proj__texto > :not(h3) { transition: opacity 700ms var(--vetor) 300ms, transform var(--d-palavra) var(--vetor) 300ms; }
+.anima .proj:not(.visto) .proj__texto > :not(h3) { opacity: 0; transform: translateY(1.25rem); transition: none; }
+.anima .proj:not(.visto) .pl > span { transition: none; }  /* quem sai some de uma vez; só quem entra sobe */
+.anima .abre.passou .posic { opacity: 0; }
+.anima .posic { transition: opacity var(--d-ui) linear; }
+@media (hover: hover) { .anima .proj__filme:hover > * { scale: 1.05; } }
+@media (max-width: 899px) {
+  .anima .proj__texto { top: calc(var(--by) + var(--bh) + var(--s5)); width: calc(var(--lv) - 2 * var(--m)); height: auto; display: block; text-shadow: 0 0 .5rem rgb(3 8 20 / .9), 0 0 1.5rem rgb(3 8 20 / .7); }  /* no celular as hastes sobem por trás do texto: a sombra segura a leitura nessa passagem */
+  .anima .proj__filme::after { background: linear-gradient(180deg, rgb(3 8 20 / .72), transparent 22%), linear-gradient(0deg, rgb(3 8 20 / .94) 12%, rgb(3 8 20 / .6) 36%, transparent 60%); }
+}
+
+/* seleção, transição alternada: a 2ª e a 4ª campanha entram em tela cheia pelo corte de 45° (--la: frente do corte,
+   --lb: a traseira, que tira a campanha de cena), no lugar das hastes */
+.anima .proj--corte { --la: 0; --lb: 0; }
+.anima .proj--corte .proj__filme { --o: 1; clip-path: polygon(calc(var(--lb) * (100vw + 100svh)) 0, calc(var(--la) * (100vw + 100svh)) 0, calc(var(--la) * (100vw + 100svh) - 100svh) 100%, calc(var(--lb) * (100vw + 100svh) - 100svh) 100%); }
+
+/* ---------- seleção: onde estou (01 a 04) e a saída para o mosaico ---------- */
+.selecao__nav { display: none; }
+.anima .selecao__nav { position: absolute; z-index: 3; left: var(--m); bottom: var(--s5); display: flex; align-items: center; gap: var(--s4); pointer-events: auto; opacity: 0; transition: opacity var(--d-troca) var(--corte); }
+.anima .selecao.cheia .selecao__nav { opacity: 1; }
+.selecao__nav a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; color: rgb(255 255 255 / .55); text-decoration: none; transition: color var(--d-ui) var(--corte); }
+.selecao__nav a[data-ir]::before { content: ""; width: 1.5rem; height: 2px; background: currentColor; transition: width var(--d-troca) var(--vetor); }
+.selecao__nav a.on { color: #fff; }
+.selecao__nav a.on::before { width: 3.5rem; background: var(--laranja); }
+.selecao__nav a:is(:hover, :focus-visible) { color: #fff; }
+.selecao__pula { margin-left: var(--s4); }
+@media (max-width: 899px) {
+  /* no celular o texto ocupa o pé da tela: a marcação vira quatro traços na borda de baixo, só leitura */
+  .anima .selecao__nav { left: 0; right: 0; bottom: 0; gap: 2px; pointer-events: none; }
+  .selecao__nav a[data-ir] { flex: 1; min-height: 0; height: 3px; font-size: 0; background: rgb(255 255 255 / .25); }
+  .selecao__nav a[data-ir]::before { content: none; }
+  .selecao__nav a[data-ir].on { background: var(--laranja); }
+  .selecao__nav .selecao__pula { display: none; }
+}
+
+/* ---------- todas as campanhas: mosaico. No computador a fila alterna larga + estreita e três iguais (ciclo de 10);
+   no celular, uma inteira e duas metades. As bases somam a fila exata; o flex-grow fecha a última fila sem buraco. ---------- */
+.mosaico { position: relative; z-index: 1; padding: var(--secao) var(--m); background: var(--abissal); color: #fff; }
+.mosaico__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4) var(--g); margin-bottom: var(--s7); padding-bottom: var(--s4); border-bottom: 1px solid var(--fio); }
+.mosaico__cab h2 { flex: 1 1 100%; }
+.mosaico__cab p { margin: 0; color: rgb(255 255 255 / .7); }
+.mosaico__grade { --vao: var(--g); display: flex; flex-wrap: wrap; gap: var(--vao); margin: 0; padding: 0; list-style: none; }
+.telha { --b: calc((100% - var(--vao)) / 2); flex: 1 1 calc(var(--b) - .5px); min-width: 0; height: 58vw; }
+.telha:nth-child(3n + 1) { flex-basis: 100%; }
+.telha a { position: relative; display: block; height: 100%; overflow: hidden; color: #fff; text-decoration: none; }
+.telha__midia { position: absolute; inset: 0; display: block; background: #071A3D; }
+.telha__midia :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); transition: transform 900ms var(--vetor), opacity var(--d-ui); }
+.telha__midia video { opacity: 0; }
+.telha__midia video.toca { opacity: 1; }
+.telha__midia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(3 8 20 / .86), rgb(3 8 20 / .2) 55%, transparent); transition: opacity var(--d-troca) var(--corte); }
+.telha__texto { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s4); display: grid; gap: var(--s2); }
+.telha__texto .num { display: flex; gap: var(--s3); color: rgb(255 255 255 / .8); }
+.telha__texto .num span { color: var(--laranja); }
+.telha .titulo { font-size: min(5vw, 1.25rem); line-height: .95; text-wrap: balance; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size var(--d-troca) var(--vetor); justify-self: start; padding-bottom: .2em; }
+.telha:nth-child(3n + 1) .titulo { font-size: min(7vw, 2rem); }
+.telha a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.telha a:is(:hover, :focus-visible) .telha__midia :is(img, video) { transform: scale(1.05); }
+.telha a:is(:hover, :focus-visible) .telha__midia::after { opacity: .7; }
+.telha a:is(:hover, :focus-visible) .titulo { background-size: 100% 2px; }
+@media (hover: hover) {
+  .telha { transition: opacity var(--d-troca) var(--corte); }
+  .mosaico__grade:has(.telha a:hover) .telha:not(:has(a:hover)) { opacity: .45; }
+}
+@media (min-width: 900px) {
+  .telha, .telha:nth-child(3n + 1) { --b: calc((100% - 2 * var(--vao)) / 3); flex-basis: calc(var(--b) - .5px); height: clamp(15rem, 26vw, 28rem); }
+  .telha:nth-child(10n + 1), .telha:nth-child(10n + 7) { flex-basis: calc(2 * var(--b) + var(--vao) - .5px); }
+  .telha .titulo, .telha:nth-child(3n + 1) .titulo { font-size: clamp(1.375rem, 2vw, 2.125rem); }
+  .telha:nth-child(10n + 1) .titulo, .telha:nth-child(10n + 7) .titulo { font-size: clamp(1.75rem, 3vw, 3rem); }
+  .telha__texto { left: var(--s5); right: var(--s5); bottom: var(--s5); }
+}
+
+/* pé na grade de 12: título nas colunas 1 a 4, parágrafo a partir da 5 (o eixo de clientes e competências), botão na margem direita */
+
+/* ---------- clientes e competências: papel, fios e nomes grandes ---------- */
+.clientes { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s7) var(--g); padding: var(--secao) var(--m); }
+.cab { grid-column: 1 / span 4; align-self: start; position: sticky; top: calc(var(--topo) + var(--s5)); }
+.cab p { margin: var(--s5) 0 0; max-width: 28ch; color: var(--suave); }
+/* clientes: título e apoio em cima, de ponta a ponta; embaixo a vitrine de marcas (partes/vitrine.php, estilos em site.css) */
+.clientes .cab { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: subgrid; align-items: end; row-gap: var(--s5); }
+.clientes .cab h2 { grid-column: 1 / span 7; }
+.clientes__apoio { grid-column: 9 / -1; }
+.clientes__apoio p { margin: 0; max-width: none; }
+.clientes__apoio .clientes__porte { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--fio); color: var(--tinta); }
+@media (max-width: 899px) {
+  .clientes .cab { display: block; }
+  .clientes__apoio { margin-top: var(--s5); }
+}
+
+
+@media (max-width: 899px) {
+  .clientes { display: block; }
+  .cab { position: static; margin-bottom: var(--s7); }
+  /* celular: cada competência abre com a peça que a comprova (filme em laço ou capa), revelada pela lâmina e assentando com a rolagem */
+}
+
+/* ---------- A Tridente: uma frase, um botão ---------- */
+.sobre { position: relative; z-index: 1; padding: var(--secao) var(--m) var(--s7); background: var(--navy); --fundo: var(--navy); }
+.sobre .titulo { max-width: 15em; margin-bottom: clamp(3rem, 12vh, 7rem); }
+.sobre__pe { align-items: center; }
+
+/* ---------- contato: o mesmo gesto das hastes abre a pergunta ---------- */
+.alvo { position: relative; z-index: 1; overflow: clip; min-height: 100svh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: end; padding: calc(var(--topo) + var(--s5)) var(--m) var(--s8); background: var(--abissal); }
+/* altura do símbolo: até 58% da tela, e nunca mais que o trecho da seção que continua à vista quando a página acaba
+   (tela menos o rodapé, medido pelo script em --rodape), para as pontas de cima não saírem da tela no fim da rolagem */
+.alvo__hastes { grid-column: 8 / -1; grid-row: 1; align-self: end; justify-self: end; width: min(100%, 58svh * .761, max(16rem, (100svh - var(--rodape, 24rem) - var(--s8) - var(--s5)) * .761)); aspect-ratio: 761 / 1000; background: linear-gradient(180deg, var(--turquesa), var(--azul)); --o: 0; }
+/* as três hastes terminam de subir quando a seção acaba de encher a tela (p = .48): o símbolo fecha inteiro à vista, pousado na base do texto */
+.anima .alvo__hastes { --el: clamp(0, 1 - var(--p, 1) * 3.1, 1); --ec: clamp(0, 1.25 - var(--p, 1) * 3.1, 1); --er: clamp(0, 1.5 - var(--p, 1) * 3.1, 1); }
+.alvo__texto { grid-column: 1 / span 7; grid-row: 1; }
+.alvo__texto p { margin: var(--s5) 0 var(--s6); max-width: 30ch; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; color: var(--suave); }
+.anima .alvo__texto > :not(h2) { transition: opacity 700ms var(--vetor) 360ms, transform var(--d-palavra) var(--vetor) 360ms; }
+.anima .alvo:not(.visto) .alvo__texto > :not(h2) { opacity: 0; transform: translateY(1.25rem); }
+@media (max-width: 899px) {
+  .alvo { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: var(--s7); min-height: 0; padding-top: var(--secao); }
+  .alvo__hastes { align-self: flex-start; width: min(100%, 60svh * .761); }  /* o símbolo na largura da coluna, não como enfeite */
+}
+
+.sobre__elos { display: flex; flex-wrap: wrap; gap: var(--s3); }
